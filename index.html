@@ -27,7 +27,118 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<!-- ================= ระบบ LOGIN / REGISTER & ADMIN (V.23 AUTH) ================= -->
+<div id="auth-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(240, 242, 245, 0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; font-family: 'Sarabun', sans-serif;">
+    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); width: 100%; max-width: 440px; border-top: 5px solid #2563eb;">
+        
+        <!-- ส่วนหน้า Login -->
+        <div id="login-box">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <span style="font-size: 40px;">🧱</span>
+                <h2 style="margin: 10px 0 5px; color: #1e293b; font-size: 22px;">ระบบตรวจ QC คอนกรีตทนไฟ</h2>
+                <p style="color: #64748b; font-size: 14px; margin: 0;">(Refractory QC Application V.23)</p>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px;">อีเมล (Username / Email)</label>
+                <input type="email" id="login-email" placeholder="example@email.com" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px;">รหัสผ่าน (Password)</label>
+                <input type="password" id="login-pass" placeholder="รหัสผ่านอย่างน้อย 6 ตัว" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+            </div>
+            
+            <button onclick="handleLogin()" style="width: 100%; background: #2563eb; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer;">เข้าสู่ระบบ (Login)</button>
+            
+            <div style="text-align: center; margin-top: 20px; font-size: 14px;">
+                <span style="color: #64748b;">ยังไม่มีบัญชี?</span> <a href="#" onclick="toggleAuthView('register')" style="color: #2563eb; font-weight: 600; text-decoration: none;">สมัครสมาชิกที่นี่</a>
+            </div>
+        </div>
 
+        <!-- ส่วนหน้า สมัครสมาชิก (Register) -->
+        <div id="register-box" style="display: none;">
+            <h2 style="margin: 0 0 5px; color: #1e293b; font-size: 20px; text-align: center;">สมัครสมาชิกใหม่</h2>
+            <p style="color: #64748b; font-size: 13px; text-align: center; margin-bottom: 20px;">กรอกข้อมูลเพื่อส่งคำขออนุมัติไปยัง Admin</p>
+            
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">ชื่อ - นามสกุล</label>
+                <input type="text" id="reg-name" placeholder="ชื่อ นามสกุล" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+            </div>
+            
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">อีเมล (ใช้เป็น Username)</label>
+                <input type="email" id="reg-email" placeholder="name@domain.com" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+            </div>
+            
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">รหัสผ่าน (6 ตัวขึ้นไป)</label>
+                <input type="password" id="reg-pass" placeholder="รหัสผ่าน" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+            </div>
+            
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">ระดับสิทธิ์ที่ต้องการขอ</label>
+                <select id="reg-role" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; background: white;">
+                    <option value="view_only">ดูอย่างเดียว (ห้ามแก้ไขใดๆ)</option>
+                    <option value="key_red_only">คีย์ข้อมูลได้เฉพาะช่องสีแดง (ฟิลด์วิกฤต)</option>
+                    <option value="full_edit">แก้ไขได้ทั้งหมด (เพิ่ม/ลบ/แก้ไข)</option>
+                </select>
+            </div>
+            
+            <button onclick="handleRegister()" style="width: 100%; background: #10b981; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-bottom: 10px;">ส่งคำขอสมัครสมาชิก</button>
+            <button onclick="toggleAuthView('login')" style="width: 100%; background: #94a3b8; color: white; border: none; padding: 10px; font-size: 14px; border-radius: 6px; cursor: pointer;">ย้อนกลับ</button>
+        </div>
+    </div>
+</div>
+
+<!-- แท็บสถานะ User ด้านบนแอปหลัก (หลังจาก Login สำเร็จ) -->
+<div id="user-status-bar" style="display: none; background: #1e293b; color: white; padding: 8px 20px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; font-family: 'Sarabun', sans-serif;">
+    <div>
+        👤 ผู้ใช้: <strong id="current-user-name">...</strong> | สิทธิ์: <span id="current-user-role-badge" style="padding: 2px 8px; border-radius: 4px; font-weight: bold; background: #3b82f6;">...</span>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button id="admin-panel-btn" onclick="openAdminPanel()" style="background: #e11d48; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; display: none; font-weight: bold;">⚙️ แผงควบคุม Admin</button>
+        <button onclick="handleLogout()" style="background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer;">ออกจากระบบ</button>
+    </div>
+</div>
+
+<!-- Modal หน้าต่างจัดการผู้ใช้สำหรับ Admin -->
+<div id="admin-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; font-family: 'Sarabun', sans-serif;">
+    <div style="background: white; padding: 25px; border-radius: 10px; width: 90%; max-width: 750px; max-height: 85vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
+            <h3 style="margin: 0; color: #1e293b;">👤 ระบบอนุมัติและจัดการผู้ใช้งาน (Admin Only)</h3>
+            <button onclick="closeAdminPanel()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+        </div>
+        
+        <h4 style="color: #b45309; margin: 0 0 10px;">📌 รายการรอนุมัติ (Pending Approvals)</h4>
+        <div style="overflow-x: auto; margin-bottom: 20px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                    <tr style="background: #f1f5f9; text-align: left;">
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">อีเมล / ชื่อ</th>
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">สิทธิ์ที่ขอ</th>
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">การอนุมัติ</th>
+                    </tr>
+                </thead>
+                <tbody id="pending-users-table"></tbody>
+            </table>
+        </div>
+
+        <h4 style="color: #1e293b; margin: 0 0 10px;">👥 รายชื่อผู้ใช้ทั้งหมดในระบบ</h4>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                    <tr style="background: #f1f5f9; text-align: left;">
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">อีเมล / ชื่อ</th>
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">สิทธิ์ปัจจุบัน</th>
+                        <th style="padding: 8px; border: 1px solid #cbd5e1;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="all-users-table"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
   <!-- PRINT-ONLY CENTERED HEADER -->
   <div class="print-only-header">
     <div class="flex items-center justify-center gap-3 mb-1">

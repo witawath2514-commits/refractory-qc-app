@@ -2322,3 +2322,256 @@ function exportWord() {
 }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 document.addEventListener("DOMContentLoaded", () => { if (!state.lastSaved) saveState(false); renderAll(); });
+// ==================== ระบบ AUTHENTICATION & PERMISSIONS (V.23) ====================
+
+// บัญชี Admin เริ่มต้น
+const DEFAULT_USERS = [
+    {
+        email: "witawath2514@gmail.com",
+        name: "Admin Witawath",
+        password: "AdminPass1234!", // คุณสามารถเปลี่ยนรหัสผ่านได้ที่นี่
+        role: "admin",
+        status: "approved"
+    }
+];
+
+let usersDB = JSON.parse(localStorage.getItem("refractory_users")) || DEFAULT_USERS;
+let currentUser = JSON.parse(sessionStorage.getItem("current_user")) || null;
+
+function saveUsersDB() {
+    localStorage.setItem("refractory_users", JSON.stringify(usersDB));
+}
+
+function toggleAuthView(view) {
+    if (view === "register") {
+        document.getElementById("login-box").style.display = "none";
+        document.getElementById("register-box").style.display = "block";
+    } else {
+        document.getElementById("login-box").style.display = "block";
+        document.getElementById("register-box").style.display = "none";
+    }
+}
+
+// สมัครสมาชิกใหม่
+function handleRegister() {
+    const name = document.getElementById("reg-name").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-pass").value;
+    const role = document.getElementById("reg-role").value;
+
+    if (!name || !email || !password) {
+        alert("กรุณากรอกข้อมูลให้ครบถ้วน!");
+        return;
+    }
+
+    if (!email.includes("@")) {
+        alert("กรุณากรอกอีเมลที่ถูกต้อง!");
+        return;
+    }
+
+    if (password.length < 6) {
+        alert("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร!");
+        return;
+    }
+
+    if (usersDB.find(u => u.email === email)) {
+        alert("อีเมลนี้ถูกใช้สมัครไปแล้ว!");
+        return;
+    }
+
+    const newUser = {
+        name,
+        email,
+        password,
+        role,
+        status: "pending"
+    };
+
+    usersDB.push(newUser);
+    saveUsersDB();
+
+    alert(`สมัครสำเร็จ! ระบบจะเปิดอีเมลส่งคำขออนุมัติไปยัง Admin (witawath2514@gmail.com)`);
+
+    const subject = encodeURIComponent(`คำขออนุมัติใช้งานแอป Refractory QC: ${name}`);
+    const body = encodeURIComponent(`สวัสดีครับ Admin,\n\nมีคำขออนุมัติเข้าใช้งานแอป Refractory QC V.23:\n- ชื่อ: ${name}\n- อีเมล: ${email}\n- สิทธิ์ที่ขอ: ${role === 'view_only' ? 'ดูอย่างเดียว' : role === 'key_red_only' ? 'คีย์เฉพาะช่องสีแดง' : 'แก้ไขได้ทั้งหมด'}\n\nกรุณาเข้าสู่ระบบ Admin เพื่ออนุมัติใช้งานให้ด้วยครับ`);
+    window.location.href = `mailto:witawath2514@gmail.com?subject=${subject}&body=${body}`;
+
+    toggleAuthView("login");
+}
+
+// เข้าสู่ระบบ
+function handleLogin() {
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const pass = document.getElementById("login-pass").value;
+
+    const user = usersDB.find(u => u.email === email && u.password === pass);
+
+    if (!user) {
+        alert("อีเมลหรือรหัสผ่านไม่ถูกต้อง!");
+        return;
+    }
+
+    if (user.status === "pending") {
+        alert("บัญชีนี้อยู่ระหว่างรอ Admin (witawath2514@gmail.com) อนุมัติการใช้งาน");
+        return;
+    }
+
+    currentUser = user;
+    sessionStorage.setItem("current_user", JSON.stringify(currentUser));
+    checkAuthStatus();
+}
+
+// ออกจากระบบ
+function handleLogout() {
+    sessionStorage.removeItem("current_user");
+    currentUser = null;
+    location.reload();
+}
+
+// ตรวจสอบและบังคับสิทธิ์
+function checkAuthStatus() {
+    if (!currentUser) {
+        document.getElementById("auth-container").style.display = "flex";
+        document.getElementById("user-status-bar").style.display = "none";
+        return;
+    }
+
+    document.getElementById("auth-container").style.display = "none";
+    document.getElementById("user-status-bar").style.display = "flex";
+
+    document.getElementById("current-user-name").innerText = currentUser.name;
+    const badge = document.getElementById("current-user-role-badge");
+
+    if (currentUser.role === "admin") {
+        badge.innerText = "แอดมิน (Admin)";
+        badge.style.background = "#e11d48";
+        document.getElementById("admin-panel-btn").style.display = "inline-block";
+    } else if (currentUser.role === "full_edit") {
+        badge.innerText = "แก้ไขได้ทั้งหมด";
+        badge.style.background = "#10b981";
+        document.getElementById("admin-panel-btn").style.display = "none";
+    } else if (currentUser.role === "key_red_only") {
+        badge.innerText = "คีย์เฉพาะช่องสีแดงเท่านั้น";
+        badge.style.background = "#f59e0b";
+        document.getElementById("admin-panel-btn").style.display = "none";
+    } else {
+        badge.innerText = "ดูอย่างเดียว (View Only)";
+        badge.style.background = "#64748b";
+        document.getElementById("admin-panel-btn").style.display = "none";
+    }
+
+    applyPermissions();
+}
+
+function applyPermissions() {
+    const role = currentUser ? currentUser.role : "view_only";
+
+    // กรณีดูอย่างเดียว
+    if (role === "view_only") {
+        document.querySelectorAll("input, select, textarea, button:not(#user-status-bar button)").forEach(el => {
+            el.disabled = true;
+            el.style.opacity = "0.75";
+        });
+        document.querySelectorAll(".delete-btn, .save-btn, .btn-add").forEach(el => el.style.display = "none");
+    } 
+    // กรณีคีย์เฉพาะช่องสีแดง
+    else if (role === "key_red_only") {
+        document.querySelectorAll("input, select, textarea").forEach(el => {
+            // ค้นหาฟิลด์ที่มีสีแดง หรือมี class critical / red-field
+            const isRedField = el.classList.contains("critical") || 
+                              el.classList.contains("red-field") || 
+                              el.style.background.includes("red") || 
+                              el.style.backgroundColor.includes("red") || 
+                              el.getAttribute("data-critical") === "true";
+            if (!isRedField) {
+                el.disabled = true;
+                el.style.backgroundColor = "#f1f5f9";
+            }
+        });
+        document.querySelectorAll(".delete-btn").forEach(el => el.style.display = "none");
+    }
+}
+
+// แผงควบคุมแอดมิน
+function openAdminPanel() {
+    if (currentUser.role !== "admin") return;
+    document.getElementById("admin-modal").style.display = "flex";
+    renderAdminTables();
+}
+
+function closeAdminPanel() {
+    document.getElementById("admin-modal").style.display = "none";
+}
+
+function renderAdminTables() {
+    const pendingBody = document.getElementById("pending-users-table");
+    const allBody = document.getElementById("all-users-table");
+
+    pendingBody.innerHTML = "";
+    allBody.innerHTML = "";
+
+    usersDB.forEach((u, index) => {
+        const roleText = u.role === "admin" ? "Admin" : u.role === "full_edit" ? "แก้ไขได้ทั้งหมด" : u.role === "key_red_only" ? "คีย์เฉพาะช่องสีแดง" : "ดูอย่างเดียว";
+        
+        if (u.status === "pending") {
+            pendingBody.innerHTML += `
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;"><strong>${u.name}</strong><br><span style="color: #64748b;">${u.email}</span></td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1; color: #b45309; font-weight: bold;">${roleText}</td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        <button onclick="approveUser(${index}, true)" style="background: #10b981; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-right: 5px;">อนุมัติ</button>
+                        <button onclick="approveUser(${index}, false)" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">ปฏิเสธ</button>
+                    </td>
+                </tr>
+            `;
+        } else {
+            allBody.innerHTML += `
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;"><strong>${u.name}</strong><br><span style="color: #64748b;">${u.email}</span></td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        <select onchange="changeUserRole(${index}, this.value)" style="padding: 4px; border-radius: 4px;">
+                            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                            <option value="full_edit" ${u.role === 'full_edit' ? 'selected' : ''}>แก้ไขได้ทั้งหมด</option>
+                            <option value="key_red_only" ${u.role === 'key_red_only' ? 'selected' : ''}>คีย์เฉพาะช่องสีแดง</option>
+                            <option value="view_only" ${u.role === 'view_only' ? 'selected' : ''}>ดูอย่างเดียว</option>
+                        </select>
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        ${u.email !== 'witawath2514@gmail.com' ? `<button onclick="deleteUser(${index})" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">ลบผู้ใช้</button>` : 'บัญชีหลัก'}
+                    </td>
+                </tr>
+            `;
+        }
+    });
+}
+
+function approveUser(index, isApproved) {
+    if (isApproved) {
+        usersDB[index].status = "approved";
+        alert(`อนุมัติผู้ใช้ ${usersDB[index].name} เรียบร้อยแล้ว!`);
+    } else {
+        usersDB.splice(index, 1);
+        alert(`ปฏิเสธคำขอเรียบร้อยแล้ว`);
+    }
+    saveUsersDB();
+    renderAdminTables();
+}
+
+function changeUserRole(index, newRole) {
+    usersDB[index].role = newRole;
+    saveUsersDB();
+    alert(`อัปเดตสิทธิ์ผู้ใช้เป็น: ${newRole}`);
+}
+
+function deleteUser(index) {
+    if (confirm(`ต้องการลบผู้ใช้ ${usersDB[index].name} หรือไม่?`)) {
+        usersDB.splice(index, 1);
+        saveUsersDB();
+        renderAdminTables();
+    }
+}
+
+// ตรวจสอบสถานะล็อกอินทันทีที่โหลดหน้าเว็บ
+window.addEventListener("DOMContentLoaded", () => {
+    checkAuthStatus();
+});
