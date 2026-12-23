@@ -46,7 +46,6 @@ const I18N = {
     t10: "10. Dryout & Curve",
     t11: "11. Dashboard",
     t12: "12. Spec Matrix",
-    t11: "11. Spec Matrix",
     h1: "Tab 1: ฐานข้อมูลวัสดุทนไฟ และ Compliance Data Sheet (CDS)",
     h2: "Tab 2: จัดการสต็อก Batch (กรอกเฉพาะ Material, Batch, KG, Bag, Mfg Date — ค่า Water/BD/CCS/PLC อัตโนมัติ)",
     h3: "Tab 3: เปรียบเทียบ CDS กับเกณฑ์ API 936 (3-Physical Properties)",
