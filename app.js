@@ -2323,23 +2323,86 @@ function importJSON(event) {
   };
   reader.readAsText(file);
 }
+function getActiveTabSheetName() {
+  const map = {
+    tabHome: "0_Home_Projects",
+    tab10: "1_Dashboard",
+    tab1: "2_Material_CDS",
+    tab2: "3_List_Materials",
+    tab3: "4_Physical_Prop",
+    tab7: "5_AQL_1_5",
+    tab5: "6_APQ_Registry",
+    tab6: "7_Production_Test",
+    tabDryout: "8_Dryout_Curve",
+    tab9: "9_Daily_Curing",
+    tabVt: "10_VT_Hammer_Test",
+    tab8: "11_Retest_Log",
+    tab13: "12_Water_Weather",
+    tab14: "13_Anchor_Bend",
+    tab15: "14_Curing_Rebound",
+    tab16: "15_Release_Cert",
+    tab11: `16_Spec_${activeSpecSubtab || "Matrix"}`
+  };
+  return map[currentTab] || currentTab;
+}
+
 function exportExcel() {
   if (typeof XLSX === "undefined") { alert("SheetJS not loaded"); return; }
+  const sec = document.getElementById(currentTab);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.materials), "1_Material_CDS");
-  const batchExport = state.batches.map(b => { const auto = getAutoPropsForMaterial(b.material); return { ...b, bags: b.bagKg > 0 ? Math.round(b.totalKg / b.bagKg) : 0, waterPct_auto: auto.waterPct, bd_auto: auto.bd, ccs_auto: auto.ccs, plc_auto: auto.plc }; });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(batchExport), "2_Batch_Mgmt");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.apq.map(r => ({ ...r, result: evaluateSample(r).label }))), "5_APQ_Registry");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.production.map(r => ({ ...r, result: evaluateSample(r).label }))), "6_Production_Test");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.retests), "8_Retest_Log");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.dailyLogs), "9_Daily_Curing");
-  const specRows = []; (state.specMatrix||[]).forEach(g => (g.rows||[]).forEach(r => specRows.push({ Section: g.id, Parameter: r.item, API_936_2024: r.api936, CDS_VPE: r.cds, API_560: r.api560, Project_Spec: r.spec }))); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(specRows), "11_Spec_Matrix");
-  XLSX.writeFile(wb, "Refractory_APQ_Management_v23.xlsx");
+  const sheetName = getActiveTabSheetName().slice(0, 31);
+  let ws = null;
+
+  if (currentTab === "tab1") {
+    ws = XLSX.utils.json_to_sheet(state.materials || []);
+  } else if (currentTab === "tab2") {
+    const batchExport = (state.batches || []).map(b => {
+      const auto = getAutoPropsForMaterial(b.material);
+      return { ...b, bags: b.bagKg > 0 ? Math.round(b.totalKg / b.bagKg) : 0, waterPct_auto: auto.waterPct, bd_auto: auto.bd, ccs_auto: auto.ccs, plc_auto: auto.plc };
+    });
+    ws = XLSX.utils.json_to_sheet(batchExport);
+  } else if (currentTab === "tab5") {
+    ws = XLSX.utils.json_to_sheet((state.apq || []).map(r => ({ ...r, result: evaluateSample(r).label })));
+  } else if (currentTab === "tab6") {
+    ws = XLSX.utils.json_to_sheet((state.production || []).map(r => ({ ...r, result: evaluateSample(r).label })));
+  } else if (currentTab === "tab8") {
+    ws = XLSX.utils.json_to_sheet(state.retests || []);
+  } else if (currentTab === "tab9") {
+    ws = XLSX.utils.json_to_sheet(state.dailyLogs || []);
+  } else if (currentTab === "tabVt") {
+    ws = XLSX.utils.json_to_sheet(state.vtHammerLogs || []);
+  } else if (currentTab === "tabDryout") {
+    ws = XLSX.utils.json_to_sheet(state.dryoutLogs || []);
+  } else if (currentTab === "tab11") {
+    const cur = (state.specMatrix || []).find(x => x.id === activeSpecSubtab) || (state.specMatrix || [])[0];
+    const rows = (cur?.rows || []).map((r, idx) => ({ No: idx + 1, Section: cur?.id, Parameter: r.item, API_936_2024: r.api936, CDS_VPE: r.cds, API_560: r.api560, Project_Spec: r.spec }));
+    ws = XLSX.utils.json_to_sheet(rows);
+  } else if (sec) {
+    const tbl = sec.querySelector("table");
+    if (tbl) ws = XLSX.utils.table_to_sheet(tbl);
+  }
+
+  if (!ws) {
+    const stats = getSummaryStats();
+    ws = XLSX.utils.json_to_sheet([{ Project: state.projectMeta.project, Total_KG: stats.totalKg, APQ_Pass: stats.apqPass, APQ_Fail: stats.apqFail, Prod_Pass: stats.prodPass, Prod_Fail: stats.prodFail }]);
+  }
+
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, `Refractory_${getActiveTabSheetName()}_v29.xlsx`);
+  toast(`Export Excel: ${getActiveTabSheetName()}`);
 }
+
 function exportWord() {
-  const html = `<html><head><meta charset="utf-8"><title>Refractory Report</title></head><body><div style="text-align:center;"><h2>${esc(state.projectMeta.company)}</h2><p>${esc(state.projectMeta.address)}</p></div><h3>Tab 5: APQ Results (${state.apq.length} Samples)</h3><table border="1" cellspacing="0" cellpadding="4"><tr><th>No</th><th>Applicator</th><th>Material</th><th>Mix Date</th><th>Test Date</th><th>Criteria</th><th>CCS (psi)</th><th>BD (pcf)</th><th>PLC (%)</th><th>Result</th></tr>${state.apq.map(r => `<tr><td>${r.no}</td><td>${esc(r.name)}</td><td>${esc(r.mat)}</td><td>${esc(r.mixDate)}</td><td>${esc(r.testDate)}</td><td>${esc(r.criteria)}</td><td>${r.ccs}</td><td>${r.bd}</td><td>${r.plc}</td><td>${evaluateSample(r).label}</td></tr>`).join("")}</table></body></html>`;
-  const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Refractory_APQ_Report_v23.doc"; a.click();
+  const sec = document.getElementById(currentTab);
+  const heading = sec ? (sec.querySelector("h2")?.textContent || currentTab) : currentTab;
+  const tables = sec ? Array.from(sec.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>") : "";
+  const html = `<html><head><meta charset="utf-8"><title>${esc(heading)}</title><style>body{font-family:'Sarabun',Tahoma,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #334155;padding:5px 6px;font-size:9.5pt;}th{background:#e2e8f0;}</style></head><body><div style="text-align:center;"><h2>${esc(state.projectMeta.company)}</h2><p>${esc(state.projectMeta.project || "")} • ${esc(state.projectMeta.address)}</p></div><h3>${esc(heading)}</h3>${tables || "<p>No table in this tab.</p>"}</body></html>`;
+  const blob = new Blob(["﻿", html], { type: "application/msword" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Refractory_${getActiveTabSheetName()}_v29.doc`;
+  a.click();
+  toast(`Export Word: ${getActiveTabSheetName()}`);
 }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
@@ -3084,76 +3147,7 @@ if (_origRenderAll_17) {
     loadCertSignsToUI();
   };
 }
-// ==================== GOOGLE DRIVE SYNC (APPS SCRIPT) ====================
-const GDRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzRnf_tLokVsOqj_r1hOsn3KUrZHudzuKeWH1soGcQGcx6fKSfEeHJN5V_GZIyGxJhz/exec";
 
-async function saveToGoogleDrive() {
-  if (!GDRIVE_WEBAPP_URL || GDRIVE_WEBAPP_URL.includes("PASTE_YOUR")) {
-    alert("กรุณาใส่ Web App URL จาก Google Apps Script ในไฟล์ app.js ก่อนใช้งาน");
-    return;
-  }
-  syncCurrentStateToStore();
-  const payload = {
-    version: "v24-gdrive",
-    exportedAt: new Date().toISOString(),
-    activeState: state,
-    projectsStore,
-    usersDB: JSON.parse(localStorage.getItem("refractory_users") || "[]")
-  };
-
-  try {
-    toast("กำลังบันทึกข้อมูลขึ้น Google Drive...");
-    await fetch(GDRIVE_WEBAPP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(payload)
-    });
-    toast("บันทึกข้อมูลขึ้น Google Drive สำเร็จแล้ว!");
-  } catch (err) {
-    alert("เกิดข้อผิดพลาดในการบันทึกขึ้น Drive: " + err.message);
-  }
-}
-
-async function loadFromGoogleDrive() {
-  if (!GDRIVE_WEBAPP_URL || GDRIVE_WEBAPP_URL.includes("PASTE_YOUR")) {
-    alert("กรุณาใส่ Web App URL จาก Google Apps Script ในไฟล์ app.js ก่อนใช้งาน");
-    return;
-  }
-  if (!confirm("ต้องการดึงข้อมูลล่าสุดจาก Google Drive มาแทนที่ข้อมูลในเครื่องนี้หรือไม่?")) return;
-
-  try {
-    toast("กำลังดึงข้อมูลจาก Google Drive...");
-    const res = await fetch(GDRIVE_WEBAPP_URL + "?t=" + Date.now());
-    const rawParsed = await res.json();
-
-    if (!rawParsed || (!rawParsed.activeState && !rawParsed.projectsStore)) {
-      alert("ยังไม่พบข้อมูลที่บันทึกไว้ในไฟล์บน Google Drive");
-      return;
-    }
-
-    if (rawParsed.usersDB && Array.isArray(rawParsed.usersDB)) {
-      localStorage.setItem("refractory_users", JSON.stringify(rawParsed.usersDB));
-      usersDB = rawParsed.usersDB;
-    }
-    if (rawParsed.projectsStore && Array.isArray(rawParsed.projectsStore.items)) {
-      projectsStore = rawParsed.projectsStore;
-      saveProjectsStore();
-    }
-    const parsed = rawParsed.activeState ? rawParsed.activeState : rawParsed;
-    state = {
-      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-      ...parsed,
-      projectMeta: { ...DEFAULT_STATE.projectMeta, ...(parsed.projectMeta || {}) },
-      aqlByMat: { ...DEFAULT_STATE.aqlByMat, ...(parsed.aqlByMat || {}) }
-    };
-    saveState(false);
-    renderAll();
-    toast("ดึงข้อมูลจาก Google Drive เรียบร้อยแล้ว!");
-  } catch (err) {
-    alert("ไม่สามารถดึงข้อมูลจาก Drive ได้: " + err.message);
-  }
-}
 
 function ensureCertSigns() {
   if (!Array.isArray(state.certSigns) || state.certSigns.length !== 4) {
@@ -3181,4 +3175,116 @@ function loadCertSignsToUI() {
     if (nEl) nEl.value = s.name || "";
     if (dEl) dEl.value = s.date || "";
   });
+}
+
+
+// ==================== BACKLOG SYNC TO TAB 11 (RETEST LOG) ====================
+function isFailedVerdict(val) {
+  const s = String(val || "").trim().toLowerCase();
+  if (!s) return false;
+  return ["ตก", "ไม่ผ่าน", "reject", "rejected", "failed", "fail"].some(k => s.includes(k));
+}
+
+function syncBacklogToRetestLog() {
+  if (!Array.isArray(state.retests)) state.retests = [];
+  if (typeof ensureVtState === "function") ensureVtState();
+
+  const existingByKey = new Map();
+  const kept = [];
+  state.retests.forEach(r => {
+    if (r && r._autoKey) {
+      existingByKey.set(r._autoKey, r);
+    } else {
+      kept.push(r);
+    }
+  });
+
+  const autoRows = [];
+
+  // Tab 5 (APQ Registry)
+  (state.apq || []).forEach((r, idx) => {
+    const ev = evaluateSample(r);
+    if (!ev.pass || isFailedVerdict(ev.label)) {
+      const key = `APQ|${r.report || ""}|${r.sample || idx}|${r.batch || ""}|${r.mat || ""}`;
+      const prev = existingByKey.get(key);
+      autoRows.push({
+        _autoKey: key,
+        sourceTab: "Tab 5 (APQ)",
+        report: r.report || "APQ-AUTO",
+        sampleNo: r.sampleNo || r.sample || "-",
+        batch: r.batch || "-",
+        mat: r.mat || "-",
+        failDate: r.testDate || r.mixDate || new Date().toISOString().slice(0, 10),
+        reason: `APQ Failed (${r.criteria || "CDS"}): CCS ${r.ccs}, BD ${r.bd}, PLC ${r.plc}%`,
+        action: "Re-Test APQ per CDS / API 936",
+        retestDate: prev?.retestDate || "",
+        verdict: "Failed / Re-Test APQ",
+        status: prev?.status || "BACKLOG",
+        closeDate: prev?.closeDate || "",
+        closedBy: prev?.closedBy || ""
+      });
+    }
+  });
+
+  // Tab 6 (Production Test)
+  (state.production || []).forEach((r, idx) => {
+    const ev = evaluateSample(r);
+    if (!ev.pass || isFailedVerdict(ev.label)) {
+      const key = `PROD|${r.report || ""}|${r.sample || idx}|${r.batch || ""}|${r.mat || ""}`;
+      const prev = existingByKey.get(key);
+      autoRows.push({
+        _autoKey: key,
+        sourceTab: "Tab 6 (Prod)",
+        report: r.report || "PROD-AUTO",
+        sampleNo: r.sampleNo || r.sample || "-",
+        batch: r.batch || "-",
+        mat: r.mat || "-",
+        failDate: r.testDate || r.mixDate || new Date().toISOString().slice(0, 10),
+        reason: `Production Failed (${r.criteria || "CDS+API"}): CCS ${r.ccs}, BD ${r.bd}, PLC ${r.plc}%`,
+        action: "AQL 1.5% / Corrective Action & Retest",
+        retestDate: prev?.retestDate || "",
+        verdict: "Failed / Reject",
+        status: prev?.status || "BACKLOG",
+        closeDate: prev?.closeDate || "",
+        closedBy: prev?.closedBy || ""
+      });
+    }
+  });
+
+  // Tab 10 (VT & Hammer Test)
+  (state.vtHammerLogs || []).forEach((r, idx) => {
+    const isRej = isFailedVerdict(r.verdict);
+    const retestClosed = r.retest1Result === "ACCEPTED" || r.retest2Result === "ACCEPTED";
+    if (isRej && !retestClosed) {
+      const panelCode = [r.unit, r.module, r.side].filter(Boolean).join("-") || r.panelId || `Panel-${idx + 1}`;
+      const key = `VT|${panelCode}|${r.inspectDate || idx}|${r.defectType || ""}`;
+      const prev = existingByKey.get(key);
+      autoRows.push({
+        _autoKey: key,
+        sourceTab: "Tab 10 (VT)",
+        report: panelCode,
+        sampleNo: r.area || "-",
+        batch: r.stage || "Post-Dryout",
+        mat: r.defectType || "VT/Hammer Defect",
+        failDate: r.inspectDate || new Date().toISOString().slice(0, 10),
+        reason: `${r.verdict} (${r.defectCount || 0} pts, ${r.wMm || 0}×${r.lMm || 0}×${r.dMm || 0} mm)`,
+        action: "Chip out & repair per Spec 105 / Re-inspection",
+        retestDate: r.retest2Date || r.retest1Date || prev?.retestDate || "",
+        verdict: r.verdict || "REJECTED",
+        status: prev?.status || "BACKLOG",
+        closeDate: prev?.closeDate || "",
+        closedBy: prev?.closedBy || ""
+      });
+    }
+  });
+
+  state.retests = [...kept, ...autoRows];
+}
+
+const _origRenderAll_backlog = typeof renderAll === "function" ? renderAll : null;
+if (_origRenderAll_backlog) {
+  renderAll = function () {
+    syncBacklogToRetestLog();
+    _origRenderAll_backlog();
+  };
 }
