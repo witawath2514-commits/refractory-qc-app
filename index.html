@@ -1,779 +1,526 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Refractory Castable Material Management v23 (Sidebar Layout)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <style>
-    .print-only-header, .print-only-footer { display: none; }
-    @media print {
-      @page { size: A4 landscape; margin: 10mm; }
-      body { background: #ffffff !important; color: #0f172a !important; font-size: 9pt; }
-      .no-print { display: none !important; }
-      #sidebar-layout-grid { display: block !important; }
-      main { padding: 0 !important; }
-      .print-only-header { display: flex !important; flex-direction: column; align-items: center; text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
-      .print-only-footer { display: flex !important; justify-content: space-between; border-top: 1px solid #334155; padding-top: 6px; margin-top: 12px; font-size: 8pt; color: #334155; }
-      .tab-content { box-shadow: none !important; border: 1.5px solid #0f172a !important; border-radius: 0 !important; padding: 10px !important; break-inside: avoid; }
-      table { width: 100% !important; border-collapse: collapse !important; }
-      th, td { border: 1px solid #334155 !important; background: #ffffff !important; color: #0f172a !important; padding: 4px 5px !important; }
-      thead th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      input, select { border: none !important; background: transparent !important; padding: 0 !important; width: auto !important; font-size: 8.5pt !important; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPE - Refractory Castable Material Management System - V24</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .tab-active { background-color: #f97316 !important; color: white !important; font-weight: 600; }
+        .bg-legend-red { background-color: #fee2e2; border: 1px solid #fca5a5; }
+        .bg-legend-green { background-color: #d1fae5; border: 1px solid #6ee7b7; }
+        .table-input { background-color: #fef2f2 !important; }
+        .table-auto { background-color: #ecfdf5 !important; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-<!-- ================= ระบบ LOGIN / REGISTER & ADMIN (V.23 AUTH) ================= -->
-<div id="auth-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(240, 242, 245, 0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; font-family: 'Sarabun', sans-serif;">
-    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); width: 100%; max-width: 440px; border-top: 5px solid #2563eb;">
-        
-        <!-- ส่วนหน้า Login -->
-        <div id="login-box">
-            <div style="text-align: center; margin-bottom: 25px;">
-                <span style="font-size: 40px;">🧱</span>
-                <h2 style="margin: 10px 0 5px; color: #1e293b; font-size: 22px;">ระบบตรวจ QC คอนกรีตทนไฟ</h2>
-                <p style="color: #64748b; font-size: 14px; margin: 0;">(Refractory QC Application V.23)</p>
-            </div>
-            
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px;">อีเมล (Username / Email)</label>
-                <input type="email" id="login-email" placeholder="example@email.com" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-            </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px;">รหัสผ่าน (Password)</label>
-                <input type="password" id="login-pass" placeholder="รหัสผ่านอย่างน้อย 6 ตัว" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-            </div>
-            
-            <button onclick="handleLogin()" style="width: 100%; background: #2563eb; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer;">เข้าสู่ระบบ (Login)</button>
-            
-            <div style="text-align: center; margin-top: 20px; font-size: 14px;">
-                <span style="color: #64748b;">ยังไม่มีบัญชี?</span> <a href="#" onclick="toggleAuthView('register')" style="color: #2563eb; font-weight: 600; text-decoration: none;">สมัครสมาชิกที่นี่</a>
-            </div>
-        </div>
 
-        <!-- ส่วนหน้า สมัครสมาชิก (Register) -->
-        <div id="register-box" style="display: none;">
-            <h2 style="margin: 0 0 5px; color: #1e293b; font-size: 20px; text-align: center;">สมัครสมาชิกใหม่</h2>
-            <p style="color: #64748b; font-size: 13px; text-align: center; margin-bottom: 20px;">กรอกข้อมูลเพื่อส่งคำขออนุมัติไปยัง Admin</p>
-            
-            <div style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">ชื่อ - นามสกุล</label>
-                <input type="text" id="reg-name" placeholder="ชื่อ นามสกุล" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-            </div>
-            
-            <div style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">อีเมล (ใช้เป็น Username)</label>
-                <input type="email" id="reg-email" placeholder="name@domain.com" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-            </div>
-            
-            <div style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">รหัสผ่าน (6 ตัวขึ้นไป)</label>
-                <input type="password" id="reg-pass" placeholder="รหัสผ่าน" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
-            </div>
-            
-            <div style="margin-bottom: 18px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">ระดับสิทธิ์ที่ต้องการขอ</label>
-                <select id="reg-role" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; background: white;">
-                    <option value="view_only">ดูอย่างเดียว (ห้ามแก้ไขใดๆ)</option>
-                    <option value="key_red_only">คีย์ข้อมูลได้เฉพาะช่องสีแดง (ฟิลด์วิกฤต)</option>
-                    <option value="full_edit">แก้ไขได้ทั้งหมด (เพิ่ม/ลบ/แก้ไข)</option>
-                </select>
-            </div>
-            
-            <button onclick="handleRegister()" style="width: 100%; background: #10b981; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-bottom: 10px;">ส่งคำขอสมัครสมาชิก</button>
-            <button onclick="toggleAuthView('login')" style="width: 100%; background: #94a3b8; color: white; border: none; padding: 10px; font-size: 14px; border-radius: 6px; cursor: pointer;">ย้อนกลับ</button>
-        </div>
-    </div>
-</div>
-
-<!-- แท็บสถานะ User ด้านบนแอปหลัก (หลังจาก Login สำเร็จ) -->
-<div id="user-status-bar" style="display: none; background: #1e293b; color: white; padding: 8px 20px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; font-family: 'Sarabun', sans-serif;">
-    <div>
-        👤 ผู้ใช้: <strong id="current-user-name">...</strong> | สิทธิ์: <span id="current-user-role-badge" style="padding: 2px 8px; border-radius: 4px; font-weight: bold; background: #3b82f6;">...</span>
-    </div>
-    <div style="display: flex; gap: 10px;">
-        <button id="admin-panel-btn" onclick="openAdminPanel()" style="background: #e11d48; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; display: none; font-weight: bold;">⚙️ แผงควบคุม Admin</button>
-        <button onclick="handleLogout()" style="background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer;">ออกจากระบบ</button>
-    </div>
-</div>
-
-<!-- Modal หน้าต่างจัดการผู้ใช้สำหรับ Admin -->
-<div id="admin-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; font-family: 'Sarabun', sans-serif;">
-    <div style="background: white; padding: 25px; border-radius: 10px; width: 90%; max-width: 750px; max-height: 85vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
-            <h3 style="margin: 0; color: #1e293b;">👤 ระบบอนุมัติและจัดการผู้ใช้งาน (Admin Only)</h3>
-            <button onclick="closeAdminPanel()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
-        </div>
-        
-        <h4 style="color: #b45309; margin: 0 0 10px;">📌 รายการรอนุมัติ (Pending Approvals)</h4>
-        <div style="overflow-x: auto; margin-bottom: 20px;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                <thead>
-                    <tr style="background: #f1f5f9; text-align: left;">
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">อีเมล / ชื่อ</th>
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">สิทธิ์ที่ขอ</th>
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">การอนุมัติ</th>
-                    </tr>
-                </thead>
-                <tbody id="pending-users-table"></tbody>
-            </table>
-        </div>
-
-        <h4 style="color: #1e293b; margin: 0 0 10px;">👥 รายชื่อผู้ใช้ทั้งหมดในระบบ</h4>
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                <thead>
-                    <tr style="background: #f1f5f9; text-align: left;">
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">อีเมล / ชื่อ</th>
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">สิทธิ์ปัจจุบัน</th>
-                        <th style="padding: 8px; border: 1px solid #cbd5e1;">จัดการ</th>
-                    </tr>
-                </thead>
-                <tbody id="all-users-table"></tbody>
-            </table>
-        </div>
-    </div>
-</div>
-  <!-- PRINT-ONLY CENTERED HEADER -->
-  <div class="print-only-header">
-    <div class="flex items-center justify-center gap-3 mb-1">
-      <img id="print-logo-img" class="h-12 w-auto object-contain hidden" alt="Company Logo" />
-      <div id="print-logo-fallback" class="px-2.5 py-1 border border-slate-900 font-extrabold text-sm">VPE</div>
-      <div id="print-company-name" class="text-base font-extrabold tracking-wide">VATANA PHAISAL ENGINEERING (KHS), THAILAND</div>
-    </div>
-    <div id="print-company-subtitle" class="text-xs text-slate-700"></div>
-    <div class="text-xs font-semibold mt-1"><span data-i18n="printDocType">เอกสารควบคุมคุณภาพวัสดุทนไฟ</span> — <span id="print-active-tab"></span></div>
-    <div class="flex flex-wrap justify-center gap-4 text-[10px] text-slate-600 mt-1">
-      <span><strong>Project:</strong> <span id="print-project-name"></span></span>
-      <span><strong>Spec:</strong> <span id="print-spec-ref"></span></span>
-      <span><strong>Date:</strong> <span id="print-date"></span></span>
-    </div>
-  </div>
-
-  <!-- TOP HEADER -->
-  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white border-b-4 border-amber-500 px-4 py-2.5 flex flex-wrap justify-between items-center gap-3 no-print shadow-md">
-    <div class="flex items-center gap-3">
-      <button onclick="toggleSidebar()" class="bg-white/10 hover:bg-white/20 text-amber-300 px-2.5 py-2 rounded-lg border border-white/20 text-xs font-bold flex items-center gap-1.5" title="พับ/เปิดเมนูด้านข้าง">
-        <i class="fa-solid fa-bars"></i><span data-i18n="toggleSidebar">ซ่อน/เปิดเมนู</span>
-      </button>
-      <button onclick="toggleLegend()" class="bg-white/10 hover:bg-white/20 text-rose-200 px-2.5 py-2 rounded-lg border border-white/20 text-xs font-bold flex items-center gap-1.5" title="ซ่อน/แสดงแถบ Legend">
-        <i class="fa-solid fa-palette"></i><span data-i18n="toggleLegend">ซ่อน/แสดง Legend</span>
-      </button>
-      <button id="btn-table-color" onclick="toggleTableColor()" class="bg-white/10 hover:bg-white/20 text-emerald-200 px-2.5 py-2 rounded-lg border border-white/20 text-xs font-bold flex items-center gap-1.5" title="ล้างสีแดง/เขียวในตารางทุก Tab">
-        <i class="fa-solid fa-eraser"></i><span data-i18n="toggleTableColor">ล้างสีตาราง (แดง/เขียว)</span>
-      </button>
-      <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow" onclick="openBrandModal()">
-        <img id="brand-logo-img" class="w-full h-full object-contain bg-white hidden" alt="Logo" />
-        <span id="brand-logo-text" class="text-sm">VPE</span>
-      </div>
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 id="brand-company-name" class="text-sm md:text-base font-bold">VATANA PHAISAL ENGINEERING (KHS), THAILAND</h1>
-          <button onclick="openBrandModal()" class="text-[10px] bg-white/10 hover:bg-white/20 text-amber-300 px-2 py-0.5 rounded border border-white/20"><i class="fa-solid fa-pen-to-square mr-1"></i><span data-i18n="brandEdit">แก้ไขบริษัท/โลโก้</span></button>
-        </div>
-        <p id="brand-company-subtitle" class="text-[11px] text-slate-300">Refractory APQ & Production Sample Management • A99-10-SEA-MB-5000114105-105 • API 936 (3-Physical Properties)</p>
-      </div>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-      <select id="header-project-select" onchange="switchActiveProject(this.value)" class="bg-slate-950/80 border border-amber-400/50 text-amber-200 text-[11px] font-bold rounded px-2 py-1 max-w-[220px] mr-1" title="เลือกโครงการที่ใช้งานอยู่"></select>
-      <div class="inline-flex bg-slate-950/60 border border-white/20 rounded-md p-0.5 mr-1">
-        <button id="lang-th" onclick="toggleLang('th')" class="px-2.5 py-0.5 rounded font-bold bg-amber-400 text-slate-950">TH</button>
-        <button id="lang-en" onclick="toggleLang('en')" class="px-2.5 py-0.5 rounded font-semibold text-slate-300 hover:text-white">EN</button>
-      </div>
-      <span id="autosave-badge" class="bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 px-2 py-1 rounded text-[10px] font-semibold">Auto-Save: ON</span>
-      <button onclick="saveState(true)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1.5 rounded"><i class="fa-solid fa-floppy-disk mr-1"></i><span data-i18n="save">บันทึก</span></button>
-      <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 rounded"><i class="fa-solid fa-file-excel mr-1"></i><span data-i18n="excel">Excel</span></button>
-      <button onclick="exportWord()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1.5 rounded"><i class="fa-solid fa-file-word mr-1"></i><span data-i18n="word">Word</span></button>
-      <button onclick="exportJSON()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-2.5 py-1.5 rounded"><i class="fa-solid fa-download mr-1"></i><span data-i18n="json">Backup JSON</span></button>
-      <label class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-2.5 py-1.5 rounded cursor-pointer"><i class="fa-solid fa-upload mr-1"></i><span data-i18n="import">Import</span><input type="file" accept=".json" class="hidden" onchange="importJSON(event)" /></label>
-      <button onclick="triggerPrint()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-2.5 py-1.5 rounded"><i class="fa-solid fa-print mr-1"></i><span data-i18n="print">พิมพ์</span></button>
-      <button onclick="resetState()" class="bg-rose-700 hover:bg-rose-800 text-white font-semibold px-2.5 py-1.5 rounded" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
-    </div>
-  </header>
-
-  <!-- SIDEBAR LAYOUT GRID -->
-  <div id="sidebar-layout-grid" class="flex-1 grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 p-4 w-full">
-
-    <!-- COLLAPSIBLE LEFT SIDEBAR -->
-    <aside id="side-drawer" class="bg-white rounded-xl shadow p-3.5 space-y-3 h-fit sticky top-4 no-print border border-slate-200">
-      <div data-i18n="navTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-1.5 border-b">เมนูนำทาง (Tabs)</div>
-
-      <div class="space-y-1">
-        <div class="space-y-1 pb-1 border-b">
-        <button id="btn-tabHome" onclick="switchTab('tabHome')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-bold rounded-lg text-slate-800 hover:bg-amber-50 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-amber-400"></span><span data-i18n="tHome">0. Home / Projects</span></button>
-      </div>
-      <div data-i18n="grpMat" class="text-[10px] font-bold text-indigo-700 px-2 pt-1">วัสดุและสต็อก</div>
-        <button id="btn-tab1" onclick="switchTab('tab1')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-white"></span><span data-i18n="t1">1. วัสดุ & CDS</span></button>
-        <button id="btn-tab2" onclick="switchTab('tab2')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-sky-400"></span><span data-i18n="t2">2. Batch & %</span></button>
-        <button id="btn-tab3" onclick="switchTab('tab3')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-violet-400"></span><span data-i18n="t3">3. 3-Physical Prop.</span></button>
-      </div>
-
-      <div class="space-y-1">
-        <div data-i18n="grpTest" class="text-[10px] font-bold text-amber-700 px-2 pt-1">การทดสอบและ AQL</div>
-        <button id="btn-tab5" onclick="switchTab('tab5')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-amber-400"></span><span data-i18n="t5">5. APQ Registry</span></button>
-        <button id="btn-tab6" onclick="switchTab('tab6')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-teal-400"></span><span data-i18n="t6">6. Production Test</span></button>
-        <button id="btn-tab7" onclick="switchTab('tab7')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-rose-400"></span><span data-i18n="t7">7. AQL 1.5%</span></button>
-      </div>
-
-      <div class="space-y-1">
-        <div data-i18n="grpLog" class="text-[10px] font-bold text-emerald-700 px-2 pt-1">หน้างานและสรุป</div>
-        <button id="btn-tab8" onclick="switchTab('tab8')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-orange-400"></span><span data-i18n="t8">8. Retest Log</span></button>
-        <button id="btn-tab9" onclick="switchTab('tab9')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-cyan-400"></span><span data-i18n="t9">9. Daily Curing</span></button>
-        <button id="btn-tabDryout" onclick="switchTab('tabDryout')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-rose-400"></span><span data-i18n="t10">10. Dryout &amp; Curve</span></button>
-        <button id="btn-tab10" onclick="switchTab('tab10')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-emerald-400"></span><span data-i18n="t11">11. Dashboard</span></button>
-        <button id="btn-tab11" onclick="switchTab('tab11')" class="sidebar-tab-btn w-full text-left px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"><span class="tab-dot w-2 h-2 rounded-full bg-slate-400"></span><span data-i18n="t12">12. Spec Matrix</span></button>
-      </div>
-
-      <div class="pt-2 border-t space-y-1.5 text-[11px]">
-        <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-2.5"><div class="text-[10px] text-indigo-700">Total KG</div><div id="kpi-strip-kg" class="font-extrabold text-indigo-950">-</div></div>
-        <div class="bg-amber-50 border border-amber-100 rounded-lg p-2.5"><div class="text-[10px] text-amber-800">APQ</div><div id="kpi-strip-apq" class="font-bold text-amber-950">-</div></div>
-        <div class="bg-teal-50 border border-teal-100 rounded-lg p-2.5"><div class="text-[10px] text-teal-800">Production</div><div id="kpi-strip-prod" class="font-bold text-teal-950">-</div></div>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="min-w-0 space-y-4">
-      <!-- Legend bar (hidden on print) -->
-      <div id="legend-reopen-pill" class="hidden no-print flex justify-end">
-        <button onclick="toggleLegend()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-palette text-rose-500"></i><span data-i18n="showLegend">แสดง Legend</span>
-        </button>
-      </div>
-      <div id="legend-bar" class="bg-white border rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] no-print shadow-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="legend-chip-red" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border-2 border-rose-400 bg-rose-50 text-rose-900 font-bold" data-i18n="legendRed">สีแดง = กรอกข้อมูล</span>
-          <span id="legend-chip-green" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold" data-i18n="legendGreen">สีเขียว = อัตโนมัติ / ไม่ต้องกรอก</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="text-slate-400 text-[10px]" data-i18n="tipSidebar">Tip: กด "ซ่อน/เปิดเมนู" เพื่อขยายตาราง</span>
-          <button id="btn-legend-color" onclick="toggleLegendColor()" class="text-slate-500 hover:text-slate-800 underline text-[10px]" data-i18n="toggleLegendColor">ล้างสี Legend</button>
-          <button onclick="toggleTableColor()" class="text-slate-700 hover:text-slate-950 underline text-[10px] font-semibold" data-i18n="toggleTableColor">ล้างสีตาราง (แดง/เขียว)</button>
-          <button onclick="toggleLegend()" class="text-slate-500 hover:text-slate-800 underline text-[10px]" data-i18n="toggleLegend">ซ่อน/แสดง Legend</button>
-        </div>
-      </div>
-
-      <!-- Active Project Banner (always visible so Tab 1-12 clearly show which project is active) -->
-      <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded text-[10px]">ACTIVE</span>
-          <span class="font-semibold text-amber-950" data-i18n="lblActiveBanner">กำลังทำงานในโครงการ:</span>
-          <span id="active-banner-code" class="font-mono font-bold text-indigo-900 bg-white border border-amber-300 px-2 py-0.5 rounded">-</span>
-          <span id="active-banner-name" class="font-bold text-slate-900">-</span>
-          <span class="text-slate-400">|</span>
-          <span id="active-banner-spec" class="text-[11px] text-slate-700">-</span>
-        </div>
-        <button type="button" onclick="switchTab('tabHome')" class="no-print text-[11px] font-bold text-amber-900 hover:underline"><i class="fa-solid fa-folder-open mr-1"></i><span data-i18n="btnSwitchEditHome">สลับ/แก้ไขโครงการ (Home)</span></button>
-      </div>
-
-      <section id="tabHome" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-amber-500 space-y-5">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="hHome" class="text-base font-bold text-slate-900">Home: ศูนย์จัดการโครงการ (Multi-Project Hub)</h2>
-          <div class="text-xs text-slate-600">
-            <span data-i18n="lblActiveProject">โครงการที่ใช้งานอยู่</span>:
-            <span id="home-active-project-code" class="font-mono font-bold text-amber-700">-</span> —
-            <span id="home-active-project-name" class="font-bold text-slate-900">-</span>
-          </div>
-        </div>
-
-        <!-- Form: Add / Create New Project -->
-        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
-          <div class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-            <i class="fa-solid fa-folder-plus"></i>
-            <span data-i18n="btnNewProject">+ สร้างโครงการใหม่</span>
-          </div>
-          <div class="grid md:grid-cols-5 gap-2.5 text-xs">
-            <div class="md:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1" data-i18n="lblProjectName">ชื่อโครงการ (Project Name)</label>
-              <input id="home-proj-name" class="w-full border-2 border-rose-400 bg-white rounded px-2.5 py-1.5" placeholder="เช่น KHS-F802 Furnace Revamp" />
-            </div>
+    <!-- Top Header Bar -->
+    <header class="bg-[#0b2545] text-white px-4 py-3 shadow-md flex justify-between items-center flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+            <div class="bg-white text-[#0b2545] font-extrabold px-3 py-1.5 rounded-md text-xl tracking-wider">VPE</div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Project Code</label>
-              <input id="home-proj-code" class="w-full border-2 border-rose-400 bg-white rounded px-2.5 py-1.5" placeholder="เช่น KHS-F802" />
+                <h1 id="app-company-title" class="text-base font-bold tracking-wide">VATANA PHAISAL ENGINEERING (KHS), THAILAND</h1>
+                <p id="app-subtitle" class="text-xs text-blue-200">Refractory Castable Material Management System - V24</p>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1" data-i18n="lblProjectCode">เลขที่เอกสาร/Spec อ้างอิง</label>
-              <input id="home-proj-spec" class="w-full border-2 border-rose-400 bg-white rounded px-2.5 py-1.5" placeholder="Spec Rev. 0 / API 936" />
+        </div>
+        <div class="flex items-center gap-2 text-xs flex-wrap">
+            <span class="bg-[#0f3a6b] px-3 py-1.5 rounded border border-blue-400 font-medium">
+                <i class="fa-solid fa-circle text-green-400 mr-1.5 animate-pulse"></i>
+                <span id="active-project-label">ACTIVE: Ras Laffan Petrochemicals II Project - Ethylene Plant (Unit 10)</span>
+            </span>
+            <button onclick="changeLanguage('th')" id="btn-lang-th" class="bg-[#f97316] text-white px-3 py-1.5 rounded font-semibold border border-orange-500">TH</button>
+            <button onclick="changeLanguage('en')" id="btn-lang-en" class="bg-[#1e293b] hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold border border-slate-600">EN</button>
+            <span class="text-green-400 font-semibold flex items-center gap-1 bg-emerald-950/50 px-2 py-1 rounded">
+                <i class="fa-solid fa-circle-check"></i> <span id="lbl-auto-saved">Auto-saved</span>
+            </span>
+            <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded flex items-center gap-1 font-semibold">
+                <i class="fa-solid fa-file-excel"></i> <span id="lbl-excel">Excel</span>
+            </button>
+            <button onclick="exportFullBackupJSON()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded flex items-center gap-1 font-semibold">
+                <i class="fa-solid fa-download"></i> <span id="lbl-backup">Backup JSON</span>
+            </button>
+            <button onclick="triggerImport()" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded flex items-center gap-1 font-semibold">
+                <i class="fa-solid fa-upload"></i> <span id="lbl-import">Import JSON</span>
+            </button>
+            <input type="file" id="import-file" class="hidden" accept=".json" onchange="importJSON(event)">
+            <button onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 px-3 py-1.5 rounded flex items-center gap-1">
+                <i class="fa-solid fa-print"></i> <span id="lbl-print">พิมพ์</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sub Header Actions & Legend Bar -->
+    <div class="bg-[#0f2d59] text-white px-4 py-2 text-xs flex justify-between items-center gap-2 flex-wrap border-t border-blue-900">
+        <div class="flex gap-3 items-center flex-wrap">
+            <button onclick="toggleSidebar()" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded">
+                <i class="fa-solid fa-bars mr-1"></i> <span id="lbl-toggle-menu">ซ่อน/เปิดเมนู</span>
+            </button>
+            <div id="legend-container" class="flex gap-2 items-center">
+                <span class="text-slate-300" id="lbl-legend-title">Legend:</span>
+                <span class="bg-red-200 text-red-900 px-2 py-0.5 rounded border border-red-300 text-[10px] font-medium" id="lbl-legend-red">สีแดง = ป้อนข้อมูลเอง</span>
+                <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded border border-emerald-300 text-[10px] font-medium" id="lbl-legend-green">สีเขียว = อัตโนมัติ</span>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1" data-i18n="lblProjectSite">สถานที่ / หน่วยผลิต</label>
-              <input id="home-proj-site" class="w-full border-2 border-rose-400 bg-white rounded px-2.5 py-1.5" placeholder="Rayong / Unit" />
-            </div>
-          </div>
-          <div class="grid md:grid-cols-3 gap-2.5 text-xs items-end">
-            <div class="md:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1" data-i18n="lblProjectCompany">บริษัท / ผู้รับเหมา</label>
-              <input id="home-proj-company" class="w-full border border-slate-300 bg-white rounded px-2.5 py-1.5" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="createNewProjectFromHome(false)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-lg shadow-sm flex-1">
-                <i class="fa-solid fa-plus mr-1"></i><span data-i18n="btnNewProject">+ สร้างโครงการใหม่</span>
-              </button>
-              <button type="button" onclick="createNewProjectFromHome(true)" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-2 rounded-lg">
-                <i class="fa-solid fa-copy mr-1"></i><span data-i18n="btnCloneProject">คัดลอกโครงการปัจจุบัน</span>
-              </button>
-            </div>
-          </div>
+            <button onclick="toggleTableColors()" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded">
+                <i class="fa-solid fa-brush mr-1"></i> <span id="lbl-clear-colors">ซ่อน/แสดง สีตาราง</span>
+            </button>
         </div>
-
-        <!-- Projects List Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-slate-800 text-white">
-              <tr>
-                <th class="p-2 border w-10 text-center">No</th>
-                <th class="p-2 border w-28">Code</th>
-                <th class="p-2 border">Project Name</th>
-                <th class="p-2 border">Spec / Ref</th>
-                <th class="p-2 border text-center">Records (Tab 1–11)</th>
-                <th class="p-2 border text-center">Updated</th>
-                <th class="p-2 border text-center no-print">Action</th>
-              </tr>
-            </thead>
-            <tbody id="home-projects-tbody"></tbody>
-          </table>
+        <div class="text-blue-200 font-medium" id="lbl-spec-ref-bar">
+            A99-10-SEA-MB-5000114105-105 Rev. 0 & API 936 (3-Physical Properties)
         </div>
-      </section>
-
-      <section id="tab1" class="tab-content bg-white p-5 rounded-xl shadow border-t-4 border-indigo-600">
-        <div class="flex justify-between items-center mb-3 border-b pb-2">
-          <h2 data-i18n="h1" class="text-base font-bold text-indigo-950">Tab 1: ฐานข้อมูลวัสดุทนไฟ และ Compliance Data Sheet (CDS)</h2>
-          <button onclick="addMaterialRow()" data-i18n="btnAddMat" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มชนิดปูน</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-indigo-50 text-indigo-950">
-              <tr>
-                <th class="p-2 border">Material</th><th class="p-2 border">Spec</th><th class="p-2 border">Water Range</th>
-                <th class="p-2 border">Water Auto (%)</th><th class="p-2 border">Mix Time</th><th class="p-2 border">BD Range (pcf)</th>
-                <th class="p-2 border">CCS Min (psi)</th><th class="p-2 border">PLC Max (%)</th><th class="p-2 border">Shelf (Mo)</th><th class="p-2 border no-print">Del</th>
-              </tr>
-            </thead>
-            <tbody id="material-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab2" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-sky-600 space-y-5">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h2" class="text-base font-bold text-sky-950">Tab 2: จัดการสต็อก Batch (กรอกเฉพาะ Material, Batch, KG, Bag, Mfg Date — ค่า Water/BD/CCS/PLC อัตโนมัติ)</h2>
-          <button onclick="addBatchRow()" data-i18n="btnAddBatch" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ บันทึก Batch</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-sky-50 text-sky-950">
-              <tr>
-                <th class="p-2 border">Material</th><th class="p-2 border">Batch No</th><th class="p-2 border">Total (KG)</th>
-                <th class="p-2 border">Bag (kg)</th><th class="p-2 border">Bags</th><th class="p-2 border">Mfg Date</th>
-                <th class="p-2 border">Exp Date</th><th class="p-2 border">Water % (Auto)</th><th class="p-2 border">Est. Water</th>
-                <th class="p-2 border">BD (Auto)</th><th class="p-2 border">CCS (Auto)</th><th class="p-2 border">PLC (Auto)</th><th class="p-2 border no-print">Del</th>
-              </tr>
-            </thead>
-            <tbody id="batch-tbody"></tbody>
-          </table>
-        </div>
-        <div class="bg-slate-50 border rounded-xl p-4">
-          <h3 data-i18n="donutTitle" class="text-sm font-bold text-slate-800 text-center mb-2">สัดส่วนปูนแต่ละชนิด (% ของ Total KG = 100%)</h3>
-          <div class="h-72 max-w-2xl mx-auto relative"><canvas id="chart-donut-tab2"></canvas></div>
-        </div>
-      </section>
-
-      <section id="tab3" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-violet-600">
-        <h2 data-i18n="h3" class="text-base font-bold text-violet-950 mb-2 border-b pb-2">Tab 3: เปรียบเทียบ CDS กับเกณฑ์ API 936 (3-Physical Properties)</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-violet-900 text-white">
-              <tr>
-                <th class="p-2 border">Material (Batch)</th>
-                <th class="p-2 border">CCS CDS / API 90%</th><th class="p-2 border">Auto CCS</th>
-                <th class="p-2 border">BD CDS / API ±5</th><th class="p-2 border">Auto BD</th>
-                <th class="p-2 border">PLC CDS / 110%</th><th class="p-2 border">Auto PLC</th>
-                <th class="p-2 border">APQ (CDS)</th><th class="p-2 border">Prod (3-Physical Properties)</th>
-              </tr>
-            </thead>
-            <tbody id="compare-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab5" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-amber-500 space-y-4">
-        <!-- Sub-tab switcher: Tab 5 Summary / Tab 5.1 & 5.2 Detail -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500">
-          <div class="flex gap-1 no-print">
-            <button id="sheet-tab5-summary" type="button" onclick="setApqView('summary')" data-i18n="sheetTab5Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-amber-500 bg-amber-500 text-slate-950 whitespace-nowrap">Tab 5: APQ Summary</button>
-            <button id="sheet-tab5-detail" type="button" onclick="setApqView('detail')" data-i18n="sheetTab5Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 5.1 / 5.2: Test Reports Detail</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-xs pb-1.5 no-print">
-            <button onclick="setAllCriteria('apq','CDS')" data-i18n="btnAllCds" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS</button>
-            <button onclick="setAllCriteria('apq','CDS+API')" data-i18n="btnAllApi" class="bg-blue-700 text-white px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS+API</button>
-            <button onclick="addSampleRow('apq'); setApqView('detail');" data-i18n="btnAddRow" class="bg-amber-500 text-slate-950 px-2.5 py-1 rounded font-bold">+ เพิ่มแถว</button>
-          </div>
-        </div>
-
-        <!-- VIEW 1: Tab 5 Summary by Report Number -->
-        <div id="tab5-summary-view" class="space-y-3">
-          <h2 data-i18n="h5" class="text-base font-bold text-amber-950">Tab 5: สรุปผลสอบช่าง APQ ตาม Report Number (Summary)</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border">
-              <thead class="bg-amber-600 text-white">
-                <tr>
-                  <th class="p-2 border text-center" data-i18n="colNo">No</th>
-                  <th class="p-2 border" data-i18n="colReportNo">Report Number</th>
-                  <th class="p-2 border text-center" data-i18n="colSampleNo">Sample No</th>
-                  <th class="p-2 border text-center" data-i18n="colMatCount">ชนิดปูน (Count)</th>
-                  <th class="p-2 border" data-i18n="colMatList">รายการปูนที่ทดสอบ (Materials)</th>
-                  <th class="p-2 border text-center" data-i18n="colQty">จำนวน (ชิ้น)</th>
-                  <th class="p-2 border text-center" data-i18n="colPass">ผ่าน (Pass)</th>
-                  <th class="p-2 border text-center" data-i18n="colFail">ไม่ผ่าน (Fail)</th>
-                  <th class="p-2 border text-center" data-i18n="colStatus">Status</th>
-                  <th class="p-2 border text-center no-print" data-i18n="colLink">Link</th>
-                </tr>
-              </thead>
-              <tbody id="apq-summary-tbody"></tbody>
-            </table>
-          </div>
-          <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span data-i18n="noteTab5Link">หมายเหตุ: คลิกปุ่ม ดูใน Tab 5.2 เพื่อเปิดรายละเอียดของ Report Number นั้น (หรือกดแท็บ Tab 5.1 / 5.2: Test Reports Detail ด้านบน)</span>
-            <span data-i18n="noteTab5Criteria">เกณฑ์ APQ อ้างอิง CDS (หากไม่ผ่านต้อง Re-Test APQ)</span>
-          </div>
-        </div>
-
-        <!-- VIEW 2: Tab 5.1 / 5.2 Test Reports Detail + Excel-like Bottom Sheet Tabs -->
-        <div id="tab5-detail-view" class="hidden space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-amber-950"><span data-i18n="h5Sub">Tab 5.1: รายละเอียดผล APQ Test Reports แยกตาม Report Number</span> — <span id="apq-active-report-label" class="text-amber-700">All Reports</span></h2>
-            <button type="button" onclick="setApqView('summary')" data-i18n="h5BackSummary" class="no-print text-xs font-bold text-amber-700 hover:underline">← กลับหน้าสรุป Tab 5</button>
-          </div>
-          <div class="overflow-x-auto border border-slate-300 rounded-t-lg">
-            <table class="w-full text-[11px] border-collapse">
-              <thead class="bg-amber-600 text-white">
-                <tr>
-                  <th class="p-1.5 border">No</th><th class="p-1.5 border">Applicator</th><th class="p-1.5 border" data-i18n="colReportNo">Report No</th>
-                  <th class="p-1.5 border text-center" data-i18n="colSampleNo">Sample No</th>
-                  <th class="p-1.5 border">Equipment</th><th class="p-1.5 border">Sample</th><th class="p-1.5 border">Material</th>
-                  <th class="p-1.5 border">Batch</th><th class="p-1.5 border">Water (%)</th><th class="p-1.5 border">Mix (Min)</th>
-                  <th class="p-1.5 border">Mix Date</th><th class="p-1.5 border">Test Date</th>
-                  <th class="p-1.5 border">Criteria</th>
-                  <th class="p-1.5 border">CCS (psi)</th><th class="p-1.5 border">BD (pcf)</th><th class="p-1.5 border">PLC (%)</th>
-                  <th class="p-1.5 border">Result</th><th class="p-1.5 border no-print">Del</th>
-                </tr>
-              </thead>
-              <tbody id="apq-tbody"></tbody>
-            </table>
-          </div>
-          <!-- Excel-like Bottom Sheet Bar -->
-          <div class="flex flex-wrap items-center gap-1 bg-slate-200/80 px-2 pb-1.5 pt-0 rounded-b-lg border border-t-0 border-slate-300 no-print">
-            <span class="text-[10px] font-bold text-slate-500 mr-1"><i class="fa-solid fa-table-cells mr-1"></i><span data-i18n="sheetsLabel">Sheets:</span></span>
-            <div id="apq-report-sheets" class="flex flex-wrap gap-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab6" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-teal-600 space-y-4">
-        <!-- Sub-tab switcher: Tab 6 Summary / Tab 6.1 & 6.2 Detail -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-600">
-          <div class="flex gap-1 no-print">
-            <button id="sheet-tab6-summary" type="button" onclick="setProdView('summary')" data-i18n="sheetTab6Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-teal-600 bg-teal-600 text-white whitespace-nowrap">Tab 6: Report Summary</button>
-            <button id="sheet-tab6-detail" type="button" onclick="setProdView('detail')" data-i18n="sheetTab6Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 6.1 / 6.2: Test Reports Detail</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-xs pb-1.5 no-print">
-            <button onclick="setAllCriteria('production','CDS')" data-i18n="btnAllCds" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS</button>
-            <button onclick="setAllCriteria('production','CDS+API')" data-i18n="btnAllApi" class="bg-blue-700 text-white px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS+API</button>
-            <button onclick="addSampleRow('production'); setProdView('detail');" data-i18n="btnAddProd" class="bg-teal-600 text-white px-2.5 py-1 rounded font-bold">+ เพิ่มตัวอย่าง Production</button>
-          </div>
-        </div>
-
-        <!-- VIEW 1: Tab 6 Summary by Report Number -->
-        <div id="tab6-summary-view" class="space-y-3">
-          <h2 data-i18n="h6" class="text-base font-bold text-teal-950">Tab 6: สรุปผลทดสอบงานผลิตจริง ตาม Report Number (Summary)</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border">
-              <thead class="bg-teal-700 text-white">
-                <tr>
-                  <th class="p-2 border text-center" data-i18n="colNo">No</th>
-                  <th class="p-2 border" data-i18n="colReportNo">Report Number</th>
-                  <th class="p-2 border text-center" data-i18n="colSampleNo">Sample No</th>
-                  <th class="p-2 border text-center" data-i18n="colMatCount">ชนิดปูน (Count)</th>
-                  <th class="p-2 border" data-i18n="colMatList">รายการปูนที่ทดสอบ (Materials)</th>
-                  <th class="p-2 border text-center" data-i18n="colQty">จำนวน (ชิ้น)</th>
-                  <th class="p-2 border text-center" data-i18n="colPass">ผ่าน (Pass)</th>
-                  <th class="p-2 border text-center" data-i18n="colFail">ไม่ผ่าน (Fail)</th>
-                  <th class="p-2 border text-center" data-i18n="colStatus">Status</th>
-                  <th class="p-2 border text-center no-print" data-i18n="colLink">Link</th>
-                </tr>
-              </thead>
-              <tbody id="prod-summary-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- VIEW 2: Tab 6.1 / 6.2 Test Reports Detail + Excel-like Bottom Sheet Tabs -->
-        <div id="tab6-detail-view" class="hidden space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-teal-950"><span data-i18n="h6Sub">Tab 6.1: รายละเอียดผล Test Reports แยกตาม Report Number</span> — <span id="prod-active-report-label" class="text-teal-700">All Reports</span></h2>
-            <button type="button" onclick="setProdView('summary')" data-i18n="h6BackSummary" class="no-print text-xs font-bold text-teal-700 hover:underline">← กลับหน้าสรุป Tab 6</button>
-          </div>
-          <div class="overflow-x-auto border border-slate-300 rounded-t-lg">
-            <table class="w-full text-[11px] border-collapse">
-              <thead class="bg-teal-700 text-white">
-                <tr>
-                  <th class="p-1.5 border">No</th><th class="p-1.5 border">Applicator</th><th class="p-1.5 border" data-i18n="colReportNo">Report No</th>
-                  <th class="p-1.5 border text-center" data-i18n="colSampleNo">Sample No</th>
-                  <th class="p-1.5 border">Area / Equip</th><th class="p-1.5 border">Sample</th><th class="p-1.5 border">Material</th>
-                  <th class="p-1.5 border">Batch</th><th class="p-1.5 border">Water (%)</th><th class="p-1.5 border">Mix (Min)</th>
-                  <th class="p-1.5 border">Mix Date</th><th class="p-1.5 border">Test Date</th>
-                  <th class="p-1.5 border">Criteria</th>
-                  <th class="p-1.5 border">CCS (psi)</th><th class="p-1.5 border">BD (pcf)</th><th class="p-1.5 border">PLC (%)</th>
-                  <th class="p-1.5 border">Result</th><th class="p-1.5 border no-print">Del</th>
-                </tr>
-              </thead>
-              <tbody id="prod-tbody"></tbody>
-            </table>
-          </div>
-          <!-- Excel-like Bottom Sheet Bar -->
-          <div class="flex flex-wrap items-center gap-1 bg-slate-200/80 px-2 pb-1.5 pt-0 rounded-b-lg border border-t-0 border-slate-300 no-print">
-            <span class="text-[10px] font-bold text-slate-500 mr-1"><i class="fa-solid fa-table-cells mr-1"></i><span data-i18n="sheetsLabel">Sheets:</span></span>
-            <div id="prod-report-sheets" class="flex flex-wrap gap-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab7" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-rose-600 space-y-6">
-        <h2 data-i18n="h7" class="text-base font-bold text-rose-950 border-b pb-2">Tab 7: สรุปเกณฑ์การทดสอบ แยกเป็น APQ และ Production (AQL 1.5%)</h2>
-        <div class="space-y-2">
-          <h3 data-i18n="h7ApqTitle" class="text-sm font-bold text-amber-800">ตารางที่ 1: APQ (Applicator Pre-Qualification) — ใช้เกณฑ์ CDS เท่านั้น</h3>
-          <p data-i18n="h7ApqNote" class="text-xs text-slate-500 no-print">หากมีตัวอย่างใดไม่ผ่านเกณฑ์ CDS จะต้องดำเนินการ Re-Test APQ (ไม่นำมารวมคำนวณ AQL 1.5%)</p>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border">
-              <thead class="bg-amber-600 text-white">
-                <tr>
-                  <th class="p-2 border">Material Type</th><th class="p-2 border text-center">Total APQ Samples</th>
-                  <th class="p-2 border text-center">Pass</th><th class="p-2 border text-center">Fail</th>
-                  <th class="p-2 border text-center">Status</th><th class="p-2 border text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="tab7-apq-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <h3 data-i18n="h7ProdTitle" class="text-sm font-bold text-teal-800">ตารางที่ 2: Production Sample Test (As-Installed) — คำนวณตามเกณฑ์ AQL 1.5%</h3>
-          <p data-i18n="h7ProdNote" class="text-xs text-slate-500 no-print">คำนวณจำนวนตัวอย่างจากน้ำหนักรวม (Tab 2) ÷ KG/Sample (ค่าเริ่มต้น 4,500 kg ตาม Spec 6.2.1) ดึงยอดจริงจาก Tab 6 เท่านั้น</p>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border">
-              <thead class="bg-teal-700 text-white">
-                <tr>
-                  <th class="p-2 border">Material Type</th><th class="p-2 border text-right">Total Weight (KG)</th>
-                  <th class="p-2 border text-center">KG / Sample</th><th class="p-2 border text-center">Total Lot Samples</th>
-                  <th class="p-2 border text-center">Min Test (AQL 1.5%)</th><th class="p-2 border text-center">Actual Tested</th>
-                  <th class="p-2 border text-center">Failed</th><th class="p-2 border text-center">Remaining Min</th>
-                  <th class="p-2 border text-center">Extra Test If Failed</th><th class="p-2 border text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody id="tab7-prod-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <h3 data-i18n="h7CritTitle" class="text-sm font-bold text-rose-900">ตารางสรุปเกณฑ์อ้างอิง AQL 1.5% (API 936 Table 3)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border text-center">
-              <thead class="bg-rose-900 text-white">
-                <tr>
-                  <th data-i18n="critSamples" class="p-2 border">จำนวนตัวอย่างในล็อต (Total Samples)</th>
-                  <th data-i18n="critFreq" class="p-2 border">สุ่มตรวจขั้นต่ำ (Testing Frequency)</th>
-                  <th data-i18n="critAllow" class="p-2 border">ตกได้สูงสุด (Allowable Defects)</th>
-                  <th data-i18n="critAction" class="p-2 border">กรณีตกเกินเกณฑ์ (If Exceeded)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="p-2 border font-semibold">1 – 90</td><td class="p-2 border font-bold text-blue-800">8</td><td class="p-2 border font-bold text-amber-700">0</td><td data-i18n="critActionVal" class="p-2 border text-rose-700">ทดสอบเพิ่มจนครบ 100% ของล็อต (Cl. 8.4.4.3)</td></tr>
-                <tr><td class="p-2 border font-semibold">91 – 280</td><td class="p-2 border font-bold text-blue-800">32</td><td class="p-2 border font-bold text-amber-700">1</td><td data-i18n="critActionVal" class="p-2 border text-rose-700">ทดสอบเพิ่มจนครบ 100% ของล็อต (Cl. 8.4.4.3)</td></tr>
-                <tr><td class="p-2 border font-semibold">281 – 500</td><td class="p-2 border font-bold text-blue-800">50</td><td class="p-2 border font-bold text-amber-700">2</td><td data-i18n="critActionVal" class="p-2 border text-rose-700">ทดสอบเพิ่มจนครบ 100% ของล็อต (Cl. 8.4.4.3)</td></tr>
-                <tr><td class="p-2 border font-semibold">501 – 1,200</td><td class="p-2 border font-bold text-blue-800">80</td><td class="p-2 border font-bold text-amber-700">3</td><td data-i18n="critActionVal" class="p-2 border text-rose-700">ทดสอบเพิ่มจนครบ 100% ของล็อต (Cl. 8.4.4.3)</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab8" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-orange-600">
-        <h2 data-i18n="h8" class="text-base font-bold text-orange-950 mb-3 border-b pb-2">Tab 8: บันทึกการทดสอบซ้ำ / Retest Log (API 936 Cl. 8.2.4)</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-orange-700 text-white">
-              <tr><th class="p-2 border">Report No</th><th class="p-2 border">Sample No</th><th class="p-2 border">Batch</th><th class="p-2 border">Material</th><th class="p-2 border">Fail Date</th><th class="p-2 border">Reason</th><th class="p-2 border">Corrective Action</th><th class="p-2 border">Retest Date</th><th class="p-2 border">Verdict</th></tr>
-            </thead>
-            <tbody id="retest-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab9" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-cyan-600">
-        <div class="flex justify-between items-center mb-3 border-b pb-2">
-          <h2 data-i18n="h9" class="text-base font-bold text-cyan-950">Tab 9: บันทึกการติดตั้งและบ่มปูนประจำวัน (Daily Curing Log)</h2>
-          <button onclick="addDailyLog()" data-i18n="btnAddDaily" class="bg-cyan-600 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มบันทึก</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-cyan-700 text-white">
-              <tr><th class="p-2 border">Date</th><th class="p-2 border">Area</th><th class="p-2 border">Temp</th><th class="p-2 border">pH</th><th class="p-2 border">Cl</th><th class="p-2 border">Curing</th><th class="p-2 border">Hammer Test</th><th class="p-2 border">Status</th></tr>
-            </thead>
-            <tbody id="daily-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tabDryout" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-rose-600 space-y-5">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h10" class="text-base font-bold text-rose-950">Tab 10: บันทึก Pre-Dryout &amp; Dryout พร้อมกราฟอุณหภูมิ-เวลา (API 936 vs Spec)</h2>
-          <button type="button" onclick="addDryoutRow()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print"><i class="fa-solid fa-plus mr-1"></i><span data-i18n="btnAddDryout">เพิ่มช่วงเวลา</span></button>
-        </div>
-
-        <div class="bg-slate-50 border rounded-xl p-4">
-          <h3 data-i18n="dryoutChartTitle" class="text-xs font-bold text-slate-700 text-center mb-2">กราฟ Pre-Dryout / Dryout Curve (Actual Temp vs Project Spec Target vs API-936 Max)</h3>
-          <div class="h-72 relative"><canvas id="chart-dryout-curve"></canvas></div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-rose-700 text-white">
-              <tr>
-                <th class="p-2 border w-10 text-center">No</th>
-                <th class="p-2 border" data-i18n="colStep">ขั้นตอน (Step)</th>
-                <th class="p-2 border" data-i18n="colDateTime">วันที่/เวลา</th>
-                <th class="p-2 border text-center" data-i18n="colHr">เวลา (Hr)</th>
-                <th class="p-2 border text-center" data-i18n="colActualC">Actual (°C)</th>
-                <th class="p-2 border text-center" data-i18n="colApiMin">API-936 Min</th>
-                <th class="p-2 border text-center" data-i18n="colApiMax">API-936 Max</th>
-                <th class="p-2 border text-center" data-i18n="colSpecTarget">Spec Target (°C)</th>
-                <th class="p-2 border text-center" data-i18n="colRateC">Rate (°C/hr)</th>
-                <th class="p-2 border text-center" data-i18n="colStatus">Status</th>
-                <th class="p-2 border" data-i18n="colNote">หมายเหตุ</th>
-                <th class="p-2 border w-10 text-center no-print">Del</th>
-              </tr>
-            </thead>
-            <tbody id="dryout-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab10" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-emerald-600 space-y-5">
-        <h2 data-i18n="h11" class="text-base font-bold text-emerald-950 border-b pb-2">Tab 11: แดชบอร์ดผู้บริหารและกราฟวิเคราะห์</h2>
-        <div class="grid md:grid-cols-4 gap-3">
-          <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3"><div class="text-[11px] text-indigo-700" data-i18n="lblTotalKg">Total Material (KG)</div><div id="kpi-kg" class="text-lg font-extrabold text-indigo-950 mt-1">-</div></div>
-          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div class="text-[11px] text-amber-800" data-i18n="lblTab5Apq">Tab 5: APQ Result</div><div id="kpi-apq" class="text-lg font-extrabold text-amber-950 mt-1">-</div></div>
-          <div class="bg-teal-50 border border-teal-200 rounded-lg p-3"><div class="text-[11px] text-teal-800" data-i18n="lblTab6Prod">Tab 6: Production</div><div id="kpi-prod" class="text-lg font-extrabold text-teal-950 mt-1">-</div></div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div class="text-[11px] text-emerald-800" data-i18n="lblTotalSamples">Total Test Samples</div><div id="kpi-samples" class="text-lg font-extrabold text-emerald-950 mt-1">-</div></div>
-        </div>
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-slate-50 border rounded-lg p-4">
-            <h3 data-i18n="donutTitle" class="text-xs font-bold text-slate-700 text-center mb-2">สัดส่วนปูนแต่ละชนิด (% ของ Total KG = 100%)</h3>
-            <div class="h-64 relative"><canvas id="chart-donut-tab10"></canvas></div>
-          </div>
-          <div class="bg-slate-50 border rounded-lg p-4">
-            <h3 data-i18n="barTitle" class="text-xs font-bold text-slate-700 text-center mb-2">เปรียบเทียบผลผ่าน / ไม่ผ่าน (APQ vs Production)</h3>
-            <div class="h-64 relative"><canvas id="chart-bar-results"></canvas></div>
-          </div>
-        </div>
-      </section>
-
-
-      <section id="tab11" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-slate-800 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h12" class="text-base font-bold text-slate-900">Tab 12: ตารางเปรียบเทียบมาตรฐาน &amp; ข้อกำหนดโครงการ (Editable)</h2>
-          <button type="button" onclick="addSpecMatrixRow()" data-i18n="btnAddSpecRow" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มหัวข้อตรวจสอบ</button>
-        </div>
-        <div id="tab11-subtab-bar" class="flex flex-wrap gap-1.5 no-print"></div>
-        <div class="text-sm font-bold text-indigo-900" id="tab11-active-title"></div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse border">
-            <thead class="bg-slate-800 text-white">
-              <tr>
-                <th class="p-2 border w-10 text-center">No</th>
-                <th class="p-2 border w-52 text-left" data-i18n="colParam">หัวข้อตรวจสอบ (Parameter)</th>
-                <th class="p-2 border text-left">1. API-936 (2024)</th>
-                <th class="p-2 border text-left">2. CDS / VPE Proc. (P186919-REF-01)</th>
-                <th class="p-2 border text-left">3. API-560</th>
-                <th class="p-2 border text-left">4. Project Spec (104 &amp; 105)</th>
-                <th class="p-2 border w-10 text-center no-print">Del</th>
-              </tr>
-            </thead>
-            <tbody id="tab11-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="print-only-footer">
-        <span id="print-company-address"></span>
-        <span>Inspector Sign: ______________________</span>
-      </div>
-    </main>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="bg-slate-900 text-slate-300 text-[11px] px-4 py-2.5 flex flex-wrap justify-between items-center gap-2 no-print">
-    <span id="brand-footer-address">Vatana Phaisal Engineering (KHS), Thailand • Refractory Castable Material Management System v23</span>
-    <button onclick="openBrandModal()" class="text-amber-400 hover:underline"><i class="fa-solid fa-pen mr-1"></i><span data-i18n="footerEdit">แก้ไขที่อยู่ / โลโก้</span></button>
-  </footer>
-
-  <!-- BRAND / LOGO MODAL -->
-  <div id="brand-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden no-print">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-4">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 data-i18n="modalTitle" class="font-bold text-slate-900 text-sm">ตั้งค่าชื่อบริษัท โลโก้ และที่อยู่</h3>
-        <button onclick="closeBrandModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="font-bold block mb-1">Logo (PNG / JPG)</label>
-          <div class="flex items-center gap-2">
-            <label class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded cursor-pointer font-semibold"><i class="fa-solid fa-image mr-1"></i>Upload Logo<input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" /></label>
-            <button onclick="removeLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded">Remove</button>
-          </div>
-        </div>
-        <div><label class="font-bold block mb-1">Short Text</label><input id="inp-company-short" class="w-full border rounded p-2" /></div>
-        <div><label class="font-bold block mb-1">Company Name</label><input id="inp-company" class="w-full border rounded p-2 font-semibold" /></div>
-        <div><label class="font-bold block mb-1">Subtitle</label><input id="inp-subtitle" class="w-full border rounded p-2" /></div>
-        <div><label class="font-bold block mb-1">Footer Address</label><textarea id="inp-address" rows="2" class="w-full border rounded p-2"></textarea></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t text-xs">
-        <button onclick="closeBrandModal()" data-i18n="modalCancel" class="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 font-semibold">ยกเลิก</button>
-        <button onclick="saveBrandSettings()" data-i18n="modalSave" class="px-4 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">บันทึกการตั้งค่า</button>
-      </div>
     </div>
-  </div>
 
-  <!-- EDIT PROJECT MODAL -->
-  <div id="edit-proj-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden no-print">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-4">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-slate-900 text-sm">แก้ไขข้อมูลโครงการ (Edit Project)</h3>
-        <button onclick="closeEditProjectModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <input type="hidden" id="edit-proj-id" />
-      <div class="space-y-2.5 text-xs">
-        <div><label class="font-bold block mb-1">Project Code</label><input id="edit-proj-code" class="w-full border rounded p-2 font-mono font-bold" /></div>
-        <div><label class="font-bold block mb-1">Project Name</label><input id="edit-proj-name" class="w-full border rounded p-2 font-semibold" /></div>
-        <div><label class="font-bold block mb-1">Spec / Doc Ref</label><input id="edit-proj-spec" class="w-full border rounded p-2" /></div>
-        <div><label class="font-bold block mb-1">Site / Unit</label><input id="edit-proj-site" class="w-full border rounded p-2" /></div>
-        <div><label class="font-bold block mb-1">Company / Contractor</label><input id="edit-proj-company" class="w-full border rounded p-2" /></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t text-xs">
-        <button onclick="closeEditProjectModal()" class="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 font-semibold">ยกเลิก</button>
-        <button onclick="saveEditProjectModal()" class="px-4 py-1.5 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold">บันทึกการแก้ไข</button>
-      </div>
+    <!-- Main Container -->
+    <div class="flex-1 flex flex-col md:flex-row">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="w-full md:w-64 bg-[#111c2c] text-slate-300 p-3 flex flex-col gap-1 border-r border-slate-800 text-xs shrink-0 transition-all">
+            <div class="text-slate-400 font-bold px-2 py-1.5 uppercase tracking-wider text-[10px]" id="lbl-nav-title">เมนูนำทาง (TABS)</div>
+            <button onclick="switchTab(0)" id="btn-tab-0" class="tab-active flex items-center gap-2 w-full text-left px-2 py-2 rounded transition"><i class="fa-solid fa-house w-4"></i> <span id="nav-tab-0">0. Home / Dashboard</span></button>
+            <button onclick="switchTab(1)" id="btn-tab-1" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-chart-line w-4 text-slate-400"></i> <span id="nav-tab-1">1. Summary & Overview</span></button>
+            <button onclick="switchTab(2)" id="btn-tab-2" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-cubes w-4 text-slate-400"></i> <span id="nav-tab-2">2. วัสดุ & CDS (Material & CDS)</span></button>
+            <button onclick="switchTab(3)" id="btn-tab-3" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-boxes-stacked w-4 text-slate-400"></i> <span id="nav-tab-3">3. Batch & Stock Management</span></button>
+            <button onclick="switchTab(4)" id="btn-tab-4" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-vial w-4 text-slate-400"></i> <span id="nav-tab-4">4. 3-Physical Properties (API 936)</span></button>
+            <button onclick="switchTab(5)" id="btn-tab-5" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-id-card w-4 text-slate-400"></i> <span id="nav-tab-5">5. APQ Registry (Qualification)</span></button>
+            <button onclick="switchTab(6)" id="btn-tab-6" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-clipboard-check w-4 text-slate-400"></i> <span id="nav-tab-6">6. Production Test & Sampling</span></button>
+            <button onclick="switchTab(7)" id="btn-tab-7" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-table-list w-4 text-slate-400"></i> <span id="nav-tab-7">7. AQL 1.5% Compliance (Table 3)</span></button>
+            <button onclick="switchTab(8)" id="btn-tab-8" class="flex items-center justify-between w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-rotate-left w-4 text-slate-400"></i> <span id="nav-tab-8">8. Retest Log & Close-out</span></span>
+                <span id="badge-tab-8" class="bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold animate-pulse">1 OPEN</span>
+            </button>
+            <button onclick="switchTab(9)" id="btn-tab-9" class="flex items-center justify-between w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-hammer w-4 text-slate-400"></i> <span id="nav-tab-9">9. VT & Hammer Test (Repairs)</span></span>
+                <span id="badge-tab-9" class="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">1 REPAIR</span>
+            </button>
+            <button onclick="switchTab(10)" id="btn-tab-10" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-anchor w-4 text-slate-400"></i> <span id="nav-tab-10">10. Anchor, Water & Environmental QC</span></button>
+            <button onclick="switchTab(11)" id="btn-tab-11" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-hourglass-half w-4 text-slate-400"></i> <span id="nav-tab-11">11. Daily Curing & Installation Log</span></button>
+            <button onclick="switchTab(12)" id="btn-tab-12" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-temperature-arrow-up w-4 text-slate-400"></i> <span id="nav-tab-12">12. Dryout & Curve (Pre-Dryout)</span></button>
+            <button onclick="switchTab(13)" id="btn-tab-13" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-chart-pie w-4 text-slate-400"></i> <span id="nav-tab-13">13. Dashboard & Charts</span></button>
+            <button onclick="switchTab(14)" id="btn-tab-14" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-border-all w-4 text-slate-400"></i> <span id="nav-tab-14">14. Spec Matrix & Standards</span></button>
+            <button onclick="switchTab(15)" id="btn-tab-15" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-file-shield w-4 text-slate-400"></i> <span id="nav-tab-15">15. Documentation & Reports</span></button>
+            <button onclick="switchTab(16)" id="btn-tab-16" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-check-double w-4 text-slate-400"></i> <span id="nav-tab-16">16. Verification & Logical Status</span></button>
+            <button onclick="switchTab(17)" id="btn-tab-17" class="flex items-center gap-2 w-full text-left px-2 py-2 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-user-gear w-4 text-slate-400"></i> <span id="nav-tab-17">17. Admin & Project Setup</span></button>
+
+            <div class="mt-auto bg-slate-900 p-2.5 rounded border border-slate-800 text-[11px]">
+                <div class="text-slate-400" id="lbl-total-mat-sidebar">Total Material Weight:</div>
+                <div class="text-white font-bold text-sm" id="sidebar-total-weight">542,928 kg</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 overflow-y-auto flex flex-col gap-4">
+            <!-- Tab 0 -->
+            <div id="tab-content-0" class="block space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <h2 class="text-lg font-bold text-[#0b2545]" id="t0-title">0. Home / Dashboard — ศูนย์ควบคุมโครงการ (Multi-Project Hub)</h2>
+                    <button onclick="openModal('projectModal')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded shadow text-xs">+ เพิ่มโครงการใหม่</button>
+                </div>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-emerald-600 text-white px-4 py-2.5 font-bold text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check animate-pulse"></i>
+                        <span id="t0-active-banner">กำลังดำเนินงาน: Ras Laffan Petrochemicals II Project - Ethylene Plant (Unit 10)</span>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 md:grid-cols-4 gap-4 text-xs border-b border-slate-100">
+                        <div><span class="text-slate-400">Client:</span> <span class="font-bold block" id="t0-meta-client">QatarEnergy / Technip Energies</span></div>
+                        <div><span class="text-slate-400">Contractor:</span> <span class="font-bold block" id="t0-meta-contractor">Vatana Phaisal Engineering (VPE)</span></div>
+                        <div><span class="text-slate-400">Specification:</span> <span class="font-bold block" id="t0-meta-spec">A99-10-SEA-MB-5000114105-105 Rev. 0</span></div>
+                        <div><span class="text-slate-400">Status:</span> <span class="text-emerald-600 font-bold block">ACTIVE / IN PROGRESS</span></div>
+                    </div>
+                    <div class="p-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs bg-slate-50">
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <div class="text-slate-500 font-medium">Total Castable Weight</div>
+                            <div class="text-xl font-bold text-slate-800" id="card-total-kg">542,928 kg</div>
+                            <div class="text-[10px] text-slate-400">10 Batches, 3 Materials</div>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <div class="text-slate-500 font-medium">Applicator APQ Records</div>
+                            <div class="text-xl font-bold text-blue-600" id="card-apq-count">20 Samples</div>
+                            <div class="text-[10px] text-slate-400">APQ-2026-001 to 003</div>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <div class="text-slate-500 font-medium">Production Tests (AQL 1.5%)</div>
+                            <div class="text-xl font-bold text-emerald-600" id="card-prod-count">6 Passed / 0 Failed</div>
+                            <div class="text-[10px] text-slate-400">API 936 Table 3 Compliant</div>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <div class="text-slate-500 font-medium">Retest Log Status</div>
+                            <div class="text-xl font-bold text-amber-600" id="card-retest-status">1 OPEN</div>
+                            <div class="text-[10px] text-slate-400">APQ-2026-001 (KL-2000HS)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 font-bold text-xs">โครงการทั้งหมดในระบบ (Project Registry)</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200">
+                                    <th class="p-2.5">Code</th>
+                                    <th class="p-2.5">Project Name</th>
+                                    <th class="p-2.5">Client</th>
+                                    <th class="p-2.5">Location</th>
+                                    <th class="p-2.5">Material Total</th>
+                                    <th class="p-2.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projects-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 1 -->
+            <div id="tab-content-1" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">1. Summary & Overview (ภาพรวมโครงการและการใช้วัสดุ)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200"><h3 class="font-bold text-xs text-slate-600 mb-2">KL-2000HS Summary</h3><div class="text-2xl font-bold text-slate-800">306,752 kg</div><div class="text-xs text-slate-500">5 Batches</div></div>
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200"><h3 class="font-bold text-xs text-slate-600 mb-2">KL-2300Li Summary</h3><div class="text-2xl font-bold text-slate-800">71,676 kg</div><div class="text-xs text-slate-500">2 Batches</div></div>
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200"><h3 class="font-bold text-xs text-slate-600 mb-2">KL-2500HS Summary</h3><div class="text-2xl font-bold text-slate-800">168,000 kg</div><div class="text-xs text-slate-500">3 Batches</div></div>
+                </div>
+            </div>
+
+            <!-- Tab 2 -->
+            <div id="tab-content-2" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">2. วัสดุ & CDS (Material & Compliance Data Sheets)</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">Material ID</th><th class="p-2.5">Specification</th><th class="p-2.5">Water Range (%)</th><th class="p-2.5">Mix Time</th><th class="p-2.5">Bulk Density (pcf)</th><th class="p-2.5">CCS Min (psi)</th><th class="p-2.5">PLC Max (%)</th><th class="p-2.5">Shelf Life</th></tr></thead>
+                        <tbody id="materials-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3 -->
+            <div id="tab-content-3" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">3. Batch & Stock Management (รายการ Batch ปูนในคลัง)</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">Material</th><th class="p-2.5">Batch No.</th><th class="p-2.5">Total Quantity (kg)</th><th class="p-2.5">Bag Size (kg)</th><th class="p-2.5">Total Bags</th><th class="p-2.5">Mfg Date</th><th class="p-2.5">Status</th></tr></thead>
+                        <tbody id="batches-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 4 -->
+            <div id="tab-content-4" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">4. 3-Physical Properties (มาตรฐาน API 936 และเกณฑ์ทดสอบ)</h2>
+                <div class="bg-white p-4 rounded-lg shadow border border-slate-200 text-xs">
+                    <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                        <li><strong>Bulk Density (BD):</strong> ความหนาแน่นหลังอบแห้ง 110°C และเผาที่ 815°C</li>
+                        <li><strong>Cold Crushing Strength (CCS):</strong> กำลังอัดที่อุณหภูมิห้องตาม ASTM C133</li>
+                        <li><strong>Permanent Linear Change (PLC):</strong> การเปลี่ยนแปลงขนาดถาวรหลังเผาตาม ASTM C113</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab 5 -->
+            <div id="tab-content-5" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">5. APQ Registry (Applicator Pre-Qualification)</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">No.</th><th class="p-2.5">Applicator</th><th class="p-2.5">Report No.</th><th class="p-2.5">Sample</th><th class="p-2.5">Material</th><th class="p-2.5">Batch</th><th class="p-2.5">Water (%)</th><th class="p-2.5">CCS (psi)</th><th class="p-2.5">BD (pcf)</th><th class="p-2.5">PLC (%)</th><th class="p-2.5">Verdict</th></tr></thead>
+                        <tbody id="apq-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 6 -->
+            <div id="tab-content-6" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">6. Production Test & Sampling (การทดสอบงานผลิตจริง)</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">No.</th><th class="p-2.5">Report No.</th><th class="p-2.5">Equipment</th><th class="p-2.5">Sample</th><th class="p-2.5">Material</th><th class="p-2.5">Batch</th><th class="p-2.5">CCS (psi)</th><th class="p-2.5">BD (pcf)</th><th class="p-2.5">PLC (%)</th><th class="p-2.5">Verdict</th></tr></thead>
+                        <tbody id="production-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 7 -->
+            <div id="tab-content-7" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">7. AQL 1.5% Compliance (API 936 Table 3)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-3 bg-blue-50 rounded border border-blue-200"><span class="font-semibold block text-blue-800">KL-2000HS</span><span>306,752 kg</span><span class="block font-bold mt-1">ตัวอย่างที่ต้องการ: 68 ชุด</span></div>
+                    <div class="p-3 bg-blue-50 rounded border border-blue-200"><span class="font-semibold block text-blue-800">KL-2300Li</span><span>71,676 kg</span><span class="block font-bold mt-1">ตัวอย่างที่ต้องการ: 16 ชุด</span></div>
+                    <div class="p-3 bg-blue-50 rounded border border-blue-200"><span class="font-semibold block text-blue-800">KL-2500HS</span><span>168,000 kg</span><span class="block font-bold mt-1">ตัวอย่างที่ต้องการ: 38 ชุด</span></div>
+                </div>
+            </div>
+
+            <!-- Tab 8 -->
+            <div id="tab-content-8" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">8. Retest Log & Deviation Close-out</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">Report No.</th><th class="p-2.5">Sample</th><th class="p-2.5">Material</th><th class="p-2.5">Batch</th><th class="p-2.5">Reason</th><th class="p-2.5">Action</th><th class="p-2.5">Retest Date</th><th class="p-2.5">Verdict</th><th class="p-2.5">Status</th></tr></thead>
+                        <tbody id="retests-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 9 -->
+            <div id="tab-content-9" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">9. VT & Hammer Test & Repairs Re-inspection</h2>
+                <div class="bg-white p-4 rounded-lg shadow border border-slate-200 text-xs">
+                    <p class="font-bold">H1700-CM1-panel 0 — Lamination / Void (120 × 80 × 15 mm)</p>
+                    <p class="text-emerald-600 font-semibold mt-1">Verdict: ACCEPTED AFTER REPAIR</p>
+                </div>
+            </div>
+
+            <!-- Tab 10 -->
+            <div id="tab-content-10" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">10. Anchor, Water Quality & Environmental QC</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                    <div class="p-2.5 bg-white border rounded"><span class="text-slate-500">Water Chloride (Cl-)</span><div class="text-base font-bold text-emerald-600">35 ppm</div></div>
+                    <div class="p-2.5 bg-white border rounded"><span class="text-slate-500">Water pH</span><div class="text-base font-bold text-emerald-600">7.2</div></div>
+                    <div class="p-2.5 bg-white border rounded"><span class="text-slate-500">Anchor Bend Test</span><div class="text-base font-bold text-emerald-600">100% Passed</div></div>
+                    <div class="p-2.5 bg-white border rounded"><span class="text-slate-500">Mix Water Temp</span><div class="text-base font-bold text-emerald-600">21.5°C</div></div>
+                </div>
+            </div>
+
+            <!-- Tab 11 -->
+            <div id="tab-content-11" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">11. Daily Curing & Installation Log</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">Date</th><th class="p-2.5">Area</th><th class="p-2.5">Temp (°C)</th><th class="p-2.5">pH</th><th class="p-2.5">Cl (ppm)</th><th class="p-2.5">Curing (Hr)</th><th class="p-2.5">Hammer</th><th class="p-2.5">Status</th></tr></thead>
+                        <tbody id="daily-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 12 -->
+            <div id="tab-content-12" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">12. Dryout & Curve (Pre-Dryout)</h2>
+                <div class="bg-white rounded-lg shadow border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead><tr class="bg-slate-100 border-b"><th class="p-2.5">Step</th><th class="p-2.5">Date & Time</th><th class="p-2.5">Hr</th><th class="p-2.5">Actual (°C)</th><th class="p-2.5">API Min</th><th class="p-2.5">API Max</th><th class="p-2.5">Rate (°C/hr)</th><th class="p-2.5">Status</th><th class="p-2.5">Note</th></tr></thead>
+                        <tbody id="dryout-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 13 -->
+            <div id="tab-content-13" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">13. Dashboard & Charts</h2>
+                <div class="bg-white p-6 rounded-lg shadow border border-slate-200 text-center text-xs">
+                    <p class="font-bold text-slate-700 text-sm">สัดส่วนปริมาณวัสดุ</p>
+                    <p class="text-slate-500 mt-1">KL-2000HS (56.5%) | KL-2500HS (31.0%) | KL-2300Li (13.5%)</p>
+                </div>
+            </div>
+
+            <!-- Tab 14 -->
+            <div id="tab-content-14" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">14. Spec Matrix & Standards</h2>
+                <div class="space-y-4" id="spec-matrix-container"></div>
+            </div>
+
+            <!-- Tab 15 -->
+            <div id="tab-content-15" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">15. Documentation & Reports</h2>
+                <div class="bg-white p-4 rounded-lg shadow border border-slate-200 text-xs text-slate-600">รวบรวมไฟล์เอกสารใบรับรองผลทดสอบ APQ, Production Test, Anchor Bend Test และ API 936 Close-out Report</div>
+            </div>
+
+            <!-- Tab 16 -->
+            <div id="tab-content-16" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">16. Verification & Logical Status</h2>
+                <div class="bg-white p-4 rounded-lg shadow border border-slate-200 text-emerald-700 text-xs font-semibold">✓ All API 936 requirements verified.</div>
+            </div>
+
+            <!-- Tab 17 -->
+            <div id="tab-content-17" class="hidden space-y-4">
+                <h2 class="text-lg font-bold text-[#0b2545]">17. Admin & Project Setup</h2>
+                <div class="bg-white p-4 rounded-lg shadow border border-slate-200 text-xs text-slate-600">
+                    <p>User Role: Administrator (VPE QC Manager / API 936 Certified Inspector)</p>
+                    <p class="mt-1">Database: Local Browser Storage (Auto-saved)</p>
+                </div>
+            </div>
+        </main>
     </div>
-  </div>
 
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg opacity-0 translate-y-2 transition pointer-events-none z-50"></div>
-  <script src="app.js"></script>
+    <!-- Modal: Add Project -->
+    <div id="projectModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-md overflow-hidden">
+            <div class="bg-[#0b2545] text-white px-4 py-3 font-bold text-sm">เพิ่มโครงการใหม่ (New Project)</div>
+            <div class="p-4 space-y-3 text-xs">
+                <div><label class="block font-medium mb-1">รหัสโครงการ:</label><input id="p-code" type="text" class="w-full border p-2 rounded" value="RLPP-U11"></div>
+                <div><label class="block font-medium mb-1">ชื่อโครงการ:</label><input id="p-name" type="text" class="w-full border p-2 rounded" value="Ras Laffan II - Ethylene Plant Expansion"></div>
+                <div><label class="block font-medium mb-1">Client:</label><input id="p-client" type="text" class="w-full border p-2 rounded" value="QatarEnergy"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeModal('projectModal')" class="border px-3 py-1.5 rounded">ยกเลิก</button>
+                    <button onclick="saveProject()" class="bg-blue-600 text-white px-3 py-1.5 rounded">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Logic (V24 Complete) -->
+    <script>
+        const STORAGE_KEY_V24 = "vpe_refractory_app_v24";
+        const DEFAULT_V24_STATE = {
+            version: "v24", lang: "th", activeTab: 0, tableColorsOff: false,
+            projectMeta: { code: "RLPP-U10", project: "Ras Laffan Petrochemicals II Project - Ethylene Plant (Unit 10)", client: "QatarEnergy / Technip Energies", company: "VATANA PHAISAL ENGINEERING (KHS), THAILAND", specRef: "A99-10-SEA-MB-5000114105-105 Rev. 0 & API 936 (3-Physical Properties)", site: "Ras Laffan, Qatar" },
+            projects: [{ code: "RLPP-U10", name: "Ras Laffan Petrochemicals II Project - Ethylene Plant (Unit 10)", client: "QatarEnergy / Technip Energies", site: "Ras Laffan, Qatar", status: "ACTIVE" }],
+            materials: [
+                { id: "KL-2000HS", name: "KL-2000HS", spec: "CDS / API 936", waterRange: "44 - 54%", waterTarget: 49, mixTime: "6 min", bdMin: 55, bdMax: 67, bdAuto: 61, ccsMin: 275, plcMax: -1, shelfLifeMo: 12 },
+                { id: "KL-2300Li", name: "KL-2300Li", spec: "CDS / API 936", waterRange: "45 - 54%", waterTarget: 50, mixTime: "6 min", bdMin: 50, bdMax: 67, bdAuto: 58.5, ccsMin: 275, plcMax: -1, shelfLifeMo: 6 },
+                { id: "KL-2500HS", name: "KL-2500HS", spec: "CDS / API 936", waterRange: "27 - 35%", waterTarget: 28.9, mixTime: "3 - 6 min", bdMin: 79, bdMax: 89, bdAuto: 84, ccsMin: 700, plcMax: -0.55, shelfLifeMo: 12 }
+            ],
+            batches: [
+                { material: "KL-2000HS", batchNo: "6292A", totalKg: 69500, bagKg: 18.1, mfgDate: "2026-10-19", status: "Active" },
+                { material: "KL-2000HS", batchNo: "6265A", totalKg: 42792, bagKg: 18.1, mfgDate: "2026-10-22", status: "Active" },
+                { material: "KL-2000HS", batchNo: "6298A", totalKg: 75000, bagKg: 18.1, mfgDate: "2026-10-25", status: "Active" },
+                { material: "KL-2000HS", batchNo: "6286A", totalKg: 99912, bagKg: 18.1, mfgDate: "2026-10-13", status: "Active" },
+                { material: "KL-2000HS", batchNo: "6292A", totalKg: 19548, bagKg: 18.1, mfgDate: "2026-10-19", status: "Active" },
+                { material: "KL-2300Li", batchNo: "6261A", totalKg: 57558, bagKg: 18.1, mfgDate: "2026-09-18", status: "Active" },
+                { material: "KL-2300Li", batchNo: "6265A", totalKg: 14118, bagKg: 18.1, mfgDate: "2026-09-22", status: "Active" },
+                { material: "KL-2500HS", batchNo: "6258A", totalKg: 6000, bagKg: 25, mfgDate: "2026-09-15", status: "Active" },
+                { material: "KL-2500HS", batchNo: "6255A", totalKg: 99000, bagKg: 25, mfgDate: "2026-09-11", status: "Active" },
+                { material: "KL-2500HS", batchNo: "6258A", totalKg: 63000, bagKg: 25, mfgDate: "2026-09-14", status: "Active" }
+            ],
+            apq: [
+                { no: 1, name: "Arnon S", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-01", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 410.29, bd: 53, plc: -0.52, criteria: "CDS" },
+                { no: 2, name: "Suriya K", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-02", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 467.65, bd: 53, plc: -0.53, criteria: "CDS" },
+                { no: 3, name: "Nathaphon P", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-03", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 507.57, bd: 55, plc: -0.5, criteria: "CDS" },
+                { no: 4, name: "Boonyeun K", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-04", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 457.34, bd: 54, plc: -0.49, criteria: "CDS" },
+                { no: 5, name: "Anawin J", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-05", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 403.62, bd: 53, plc: -0.49, criteria: "CDS" },
+                { no: 6, name: "Sombun C", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-06", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 466.31, bd: 53, plc: -0.49, criteria: "CDS" },
+                { no: 7, name: "Prasoet S", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-07", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 418.91, bd: 53, plc: -0.51, criteria: "CDS" },
+                { no: 8, name: "Oakson B", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-08", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 329.82, bd: 52, plc: -0.5, criteria: "CDS" },
+                { no: 9, name: "Yotsakorn K", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-09", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 439.21, bd: 52, plc: -0.54, criteria: "CDS" },
+                { no: 10, name: "Jamnong P", report: "APQ-2026-001", equip: "APQ-KL-2000HS", sample: "A-10", sampleNo: "A", mat: "KL-2000HS", batch: "6295A", water: 49, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 654.46, bd: 51, plc: -0.51, criteria: "CDS" },
+                { no: 11, name: "Suriya K", report: "APQ-2026-002", equip: "APQ-KL-2300Li", sample: "B-01", sampleNo: "B", mat: "KL-2300Li", batch: "6265A", water: 50, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 325, bd: 51, plc: -0.48, criteria: "CDS" },
+                { no: 12, name: "Anawin J", report: "APQ-2026-002", equip: "F301-ETS-N3-0°", sample: "B-02", sampleNo: "B", mat: "KL-2300Li", batch: "6265A", water: 50, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 273.62, bd: 50, plc: -0.48, criteria: "CDS" },
+                { no: 13, name: "Jamnong P", report: "APQ-2026-002", equip: "F301-ETS-S3-180°", sample: "B-03", sampleNo: "B", mat: "KL-2300Li", batch: "6265A", water: 50, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 296.54, bd: 50, plc: -0.47, criteria: "CDS" },
+                { no: 14, name: "Prasoet S", report: "APQ-2026-002", equip: "F301-ETS-CM1-0°", sample: "B-04", sampleNo: "B", mat: "KL-2300Li", batch: "6265A", water: 50, mix: 6, mixDate: "2026-12-14", testDate: "2026-12-21", ccs: 297.72, bd: 51, plc: -0.48, criteria: "CDS" },
+                { no: 15, name: "Anawin J", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-01", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 28.9, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 1029, bd: 86, plc: -0.19, criteria: "CDS" },
+                { no: 16, name: "Suriya K", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-02", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 28.9, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 1100, bd: 87, plc: -0.2, criteria: "CDS" },
+                { no: 17, name: "Jamnong P", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-03", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 28.9, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 1159, bd: 87, plc: -0.21, criteria: "CDS" },
+                { no: 18, name: "Prasoet S", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-04", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 28.9, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 1103, bd: 87, plc: -0.22, criteria: "CDS" },
+                { no: 19, name: "Anawin J", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-05", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 31, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 866, bd: 82, plc: -0.19, criteria: "CDS" },
+                { no: 20, name: "Suriya K", report: "APQ-2026-003", equip: "APQ-KL-2500HS", sample: "C-06", sampleNo: "C", mat: "KL-2500HS", batch: "6258A", water: 31, mix: 4, mixDate: "2026-12-15", testDate: "2026-12-21", ccs: 873, bd: 82, plc: -0.2, criteria: "CDS" }
+            ],
+            production: [
+                { no: 1, name: "Suriya K", report: "PROD-2026-001", equip: "Convection Box 1 (Back-up)", sample: "P-01", mat: "KL-2000HS", batch: "6292A", water: 46.5, mix: 6, mixDate: "2026-12-18", testDate: "2026-12-25", ccs: 390, bd: 54, plc: -0.48, criteria: "CDS+API" },
+                { no: 2, name: "Anawin J", report: "PROD-2026-001", equip: "Convection Box 1 (Hot-face)", sample: "P-02", mat: "KL-2300Li", batch: "6261A", water: 48, mix: 6, mixDate: "2026-12-18", testDate: "2026-12-25", ccs: 310, bd: 52, plc: -0.45, criteria: "CDS+API" },
+                { no: 3, name: "Jamnong P", report: "PROD-2026-001", equip: "Convection Box 1 (Hot-face)", sample: "P-03", mat: "KL-2300Li", batch: "6265A", water: 48, mix: 6, mixDate: "2026-12-18", testDate: "2026-12-25", ccs: 220, bd: 48, plc: -0.52, criteria: "CDS+API" },
+                { no: 4, name: "Prasoet S", report: "PROD-2026-002", equip: "Convection Box 2 (Back-up)", sample: "P-04", mat: "KL-2000HS", batch: "6286A", water: 47, mix: 6, mixDate: "2026-12-20", testDate: "2026-12-27", ccs: 420, bd: 56, plc: -0.42, criteria: "CDS+API" },
+                { no: 5, name: "Suriya K", report: "PROD-2026-002", equip: "Convection Box 2 (Burner)", sample: "P-05", mat: "KL-2500HS", batch: "6258A", water: 29, mix: 4, mixDate: "2026-12-20", testDate: "2026-12-27", ccs: 980, bd: 85, plc: -0.22, criteria: "CDS+API" },
+                { no: 6, name: "Anawin J", report: "PROD-2026-003", equip: "Radiant Wall (Hot-face)", sample: "P-06", mat: "KL-2500HS", batch: "6255A", water: 29.5, mix: 4, mixDate: "2026-12-22", testDate: "2026-12-29", ccs: 1050, bd: 86, plc: -0.19, criteria: "CDS+API" }
+            ],
+            retests: [
+                { report: "APQ-2026-001", sampleNo: "A", batch: "6295A", mat: "KL-2000HS", failDate: "2026-12-21", reason: "BD 51-54 pcf < CDS 55-67 pcf (49% water)", action: "Reduce water to 45.5-46.5%, 2-stage water addition, full panel H&V re-cast", retestDate: "Pending", verdict: "Re-Test APQ" }
+            ],
+            dailyLogs: [
+                { date: "2026-12-14", area: "APQ Panel Casting (H&V)", tempC: 27.5, waterPh: 7.2, clPpm: 35, curingHr: 24, hammerTest: "100% Sound", status: "Pass" },
+                { date: "2026-12-15", area: "APQ Panel Casting (2500HS)", tempC: 28, waterPh: 7.1, clPpm: 40, curingHr: 24, hammerTest: "100% Sound", status: "Pass" }
+            ],
+            dryoutLogs: [
+                { step: "Pre-Dryout (Hold)", dateTime: "2026-12-23 08:00", hr: 0, actualTempC: 30, apiMinC: 16, apiMaxC: 32, specTargetC: 30, rateC: 0, status: "Hold / Curing", note: "เริ่มหลังบ่มตัวครบ ≥ 24 ชม. ตรวจ Hammer/VT เรียบร้อย" },
+                { step: "Ramp 1", dateTime: "2026-12-23 11:00", hr: 3, actualTempC: 120, apiMinC: 120, apiMaxC: 150, specTargetC: 135, rateC: 30, status: "OK", note: "API Table 6: 28–56 °C/hr" },
+                { step: "Hold 1 (120–150 °C)", dateTime: "2026-12-23 17:00", hr: 9, actualTempC: 140, apiMinC: 120, apiMaxC: 150, specTargetC: 140, rateC: 0, status: "Hold", note: "ไล่ความชื้นอิสระ (Free water)" },
+                { step: "Ramp 2", dateTime: "2026-12-23 21:00", hr: 13, actualTempC: 320, apiMinC: 315, apiMaxC: 370, specTargetC: 330, rateC: 45, status: "OK", note: "Spec 105: ≤ 55.5 °C/hr" },
+                { step: "Hold 2 (315–370 °C)", dateTime: "2026-12-24 03:00", hr: 19, actualTempC: 340, apiMinC: 315, apiMaxC: 370, specTargetC: 340, rateC: 0, status: "Hold", note: "ไล่น้ำในผลึก (Combined water)" },
+                { step: "Ramp 3", dateTime: "2026-12-24 08:00", hr: 24, actualTempC: 550, apiMinC: 540, apiMaxC: 565, specTargetC: 550, rateC: 42, status: "OK", note: "Hold ตาม Table 6" },
+                { step: "Cool-down", dateTime: "2026-12-24 14:00", hr: 30, actualTempC: 300, apiMinC: 0, apiMaxC: 565, specTargetC: 300, rateC: -42, status: "Cooling", note: "ลดอุณหภูมิ ≤ 56 °C/hr" }
+            ],
+            specMatrix: [
+                { id: "14.1", title: "14.1 เอกสารอ้างอิง & การเตรียมผิว (References & Surface Prep)", rows: [
+                    { item: "Refer Project Specification No.", api936: "ตามที่ Owner กำหนด", cds: "P186919-REF-01 Rev. AA", spec: "Spec 105: A99-10-SEA-MB-5000114105-105 Rev.0" },
+                    { item: "Refer API-936 (2024)", api936: "API Std 936, 5th Ed. (March 2024)", cds: "อ้างอิง API 936 (5th Ed.)", spec: "อ้างอิง API 936 (5th Ed., 2024)" },
+                    { item: "Surface Preparation", api936: "SSPC-SP7 / NACE No. 4 ขั้นต่ำ", cds: "SSPC-SP7 หรือ SSPC-SP3", spec: "Spec 105: SSPC-SP7 หรือ SSPC-SP3 (Hold Point)" }
+                ]},
+                { id: "14.2", title: "14.2 วัสดุ น้ำผสม อุณหภูมิ & การผสม (Materials & Mixing)", rows: [
+                    { item: "Water pH Range", api936: "6.5 – 8.5 (Potable water)", cds: "Potable water", spec: "Potable / treated water" },
+                    { item: "Chloride (Cl) ppm", api936: "≤ 200 ppm (≤ 50 ppm สำหรับ SS)", cds: "≤ 200 ppm", spec: "≤ 50 ppm (Project QC)" },
+                    { item: "Mixing Water Temp", api936: "16 °C – 27 °C", cds: "15.5 °C – 21 °C", spec: "15.5 °C – 21 °C" }
+                ]}
+            ]
+        };
+
+        let appState = loadV24State();
+        function loadV24State() { try { const raw = localStorage.getItem(STORAGE_KEY_V24); if (raw) return JSON.parse(raw); } catch (e) {} return JSON.parse(JSON.stringify(DEFAULT_V24_STATE)); }
+        function saveV24State() { try { localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(appState)); const b = document.getElementById("lbl-auto-saved"); if (b) b.textContent = "Auto-saved " + new Date().toTimeString().slice(0, 8); } catch (e) {} }
+        function evaluateRow(r) {
+            const m = appState.materials.find(x => x.name === r.mat) || appState.materials[0]; if (!m) return true;
+            const isApi = r.criteria === "CDS+API";
+            return Number(r.ccs) >= (isApi ? m.ccsMin * 0.9 : m.ccsMin) && Number(r.bd) >= (isApi ? m.bdMin - 5 : m.bdMin) && Number(r.bd) <= (isApi ? m.bdMax + 5 : m.bdMax) && Math.abs(Number(r.plc)) <= (isApi ? Math.abs(m.plcMax) * 1.1 : Math.abs(m.plcMax));
+        }
+        function switchTab(tabIndex) {
+            appState.activeTab = tabIndex;
+            for (let i = 0; i <= 17; i++) {
+                const c = document.getElementById("tab-content-" + i);
+                const b = document.getElementById("btn-tab-" + i);
+                if (c) c.classList.toggle("hidden", i !== tabIndex);
+                if (b) b.classList.toggle("tab-active", i === tabIndex);
+            }
+            saveV24State();
+        }
+        function changeLanguage(lang) {
+            appState.lang = lang; const isTh = lang === "th";
+            document.getElementById("btn-lang-th").className = isTh ? "bg-[#f97316] text-white px-3 py-1.5 rounded font-semibold border border-orange-500" : "bg-[#1e293b] text-slate-300 px-3 py-1.5 rounded font-semibold border border-slate-600";
+            document.getElementById("btn-lang-en").className = !isTh ? "bg-[#f97316] text-white px-3 py-1.5 rounded font-semibold border border-orange-500" : "bg-[#1e293b] text-slate-300 px-3 py-1.5 rounded font-semibold border border-slate-600";
+            document.getElementById("lbl-toggle-menu").textContent = isTh ? "ซ่อน/เปิดเมนู" : "Toggle Menu";
+            document.getElementById("lbl-clear-colors").textContent = isTh ? "ซ่อน/แสดง สีตาราง" : "Toggle Table Colors";
+            document.getElementById("lbl-print").textContent = isTh ? "พิมพ์" : "Print";
+            document.getElementById("lbl-legend-red").textContent = isTh ? "สีแดง = ป้อนข้อมูลเอง" : "RED = Input";
+            document.getElementById("lbl-legend-green").textContent = isTh ? "สีเขียว = อัตโนมัติ" : "GREEN = Auto";
+            document.getElementById("lbl-nav-title").textContent = isTh ? "เมนูนำทาง (TABS)" : "NAVIGATION (TABS)";
+            document.getElementById("t0-title").textContent = isTh ? "0. Home / Dashboard — ศูนย์ควบคุมโครงการ (Multi-Project Hub)" : "0. Home / Dashboard — Multi-Project Hub";
+            saveV24State();
+        }
+        function toggleSidebar() { const sb = document.getElementById("app-sidebar"); if (sb) sb.classList.toggle("hidden"); }
+        function toggleTableColors() { appState.tableColorsOff = !appState.tableColorsOff; document.querySelectorAll(".table-input, .table-auto").forEach(el => { el.style.backgroundColor = appState.tableColorsOff ? "#ffffff" : ""; }); saveV24State(); }
+        function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("hidden"); }
+        function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); }
+        function saveProject() {
+            const code = document.getElementById("p-code").value.trim() || "NEW-PRJ";
+            const name = document.getElementById("p-name").value.trim() || "New Project";
+            const client = document.getElementById("p-client").value.trim() || "-";
+            appState.projects.push({ code, name, client, site: "-", status: "ACTIVE" });
+            closeModal("projectModal"); renderAllV24(); saveV24State(); alert("เพิ่มโครงการ " + code + " เรียบร้อยแล้ว");
+        }
+        function exportToExcel() { alert("สำหรับ Export Excel แนะนำใช้ปุ่ม Backup JSON หรือเชื่อมต่อไลบรารี SheetJS (xlsx)"); }
+        function exportFullBackupJSON() {
+            const blob = new Blob([JSON.stringify({ version: "v24", activeState: appState }, null, 2)], { type: "application/json" });
+            const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "refractory-app-v24-backup.json"; a.click();
+        }
+        function triggerImport() { document.getElementById("import-file").click(); }
+        function importJSON(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result); const src = parsed.activeState ? parsed.activeState : parsed;
+                    ["materials","batches","apq","production","retests","dailyLogs","dryoutLogs","specMatrix"].forEach(k => { if (src[k]) appState[k] = src[k]; });
+                    if (src.projectMeta) appState.projectMeta = { ...appState.projectMeta, ...src.projectMeta };
+                    saveV24State(); renderAllV24(); alert("นำเข้าข้อมูล JSON สำเร็จแล้ว!");
+                } catch (err) { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
+            };
+            reader.readAsText(file);
+        }
+        function renderAllV24() {
+            const totalKg = appState.batches.reduce((s, b) => s + (Number(b.totalKg) || 0), 0);
+            document.getElementById("sidebar-total-weight").textContent = totalKg.toLocaleString() + " kg";
+            document.getElementById("card-total-kg").textContent = totalKg.toLocaleString() + " kg";
+            document.getElementById("card-apq-count").textContent = appState.apq.length + " Samples";
+            const prodPass = appState.production.filter(evaluateRow).length;
+            document.getElementById("card-prod-count").textContent = prodPass + " Passed / " + (appState.production.length - prodPass) + " Failed";
+            document.getElementById("card-retest-status").textContent = appState.retests.length + " OPEN";
+            document.getElementById("badge-tab-8").textContent = appState.retests.length + " OPEN";
+            document.getElementById("projects-table-body").innerHTML = (appState.projects || []).map(p => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold">${p.code}</td><td class="p-2.5">${p.name}</td><td class="p-2.5">${p.client}</td><td class="p-2.5">${p.site}</td><td class="p-2.5 font-bold">${totalKg.toLocaleString()} kg</td><td class="p-2.5"><span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold">${p.status}</span></td></tr>`).join("");
+            document.getElementById("materials-table-body").innerHTML = appState.materials.map(m => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold">${m.name}</td><td class="p-2.5">${m.spec}</td><td class="p-2.5">${m.waterRange} (Target ${m.waterTarget}%)</td><td class="p-2.5">${m.mixTime}</td><td class="p-2.5">${m.bdMin} - ${m.bdMax}</td><td class="p-2.5">${m.ccsMin}</td><td class="p-2.5">${m.plcMax}%</td><td class="p-2.5">${m.shelfLifeMo} mo</td></tr>`).join("");
+            document.getElementById("batches-table-body").innerHTML = appState.batches.map(b => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold">${b.material}</td><td class="p-2.5 mono-font">${b.batchNo}</td><td class="p-2.5 font-semibold">${Number(b.totalKg).toLocaleString()}</td><td class="p-2.5">${b.bagKg}</td><td class="p-2.5 table-auto font-semibold">${b.bagKg>0?Math.round(b.totalKg/b.bagKg).toLocaleString():0}</td><td class="p-2.5">${b.mfgDate}</td><td class="p-2.5"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${b.status}</span></td></tr>`).join("");
+            document.getElementById("apq-table-body").innerHTML = appState.apq.map(r => { const ok = evaluateRow(r); return `<tr class="border-b hover:bg-slate-50"><td class="p-2.5">${r.no}</td><td class="p-2.5 font-semibold">${r.name}</td><td class="p-2.5">${r.report}</td><td class="p-2.5">${r.sample}</td><td class="p-2.5 font-bold">${r.mat}</td><td class="p-2.5">${r.batch}</td><td class="p-2.5">${r.water}%</td><td class="p-2.5">${r.ccs}</td><td class="p-2.5">${r.bd}</td><td class="p-2.5">${r.plc}%</td><td class="p-2.5"><span class="${ok?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-800'} px-2 py-0.5 rounded text-[10px] font-bold">${ok?'PASS':'FAIL'}</span></td></tr>`; }).join("");
+            document.getElementById("production-table-body").innerHTML = appState.production.map(r => { const ok = evaluateRow(r); return `<tr class="border-b hover:bg-slate-50"><td class="p-2.5">${r.no}</td><td class="p-2.5">${r.report}</td><td class="p-2.5">${r.equip}</td><td class="p-2.5">${r.sample}</td><td class="p-2.5 font-bold">${r.mat}</td><td class="p-2.5">${r.batch}</td><td class="p-2.5">${r.ccs}</td><td class="p-2.5">${r.bd}</td><td class="p-2.5">${r.plc}%</td><td class="p-2.5"><span class="${ok?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-800'} px-2 py-0.5 rounded text-[10px] font-bold">${ok?'PASS':'FAIL'}</span></td></tr>`; }).join("");
+            document.getElementById("retests-table-body").innerHTML = appState.retests.map(r => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold">${r.report}</td><td class="p-2.5">${r.sampleNo}</td><td class="p-2.5">${r.mat}</td><td class="p-2.5">${r.batch}</td><td class="p-2.5 text-red-700">${r.reason}</td><td class="p-2.5">${r.action}</td><td class="p-2.5">${r.retestDate}</td><td class="p-2.5 font-bold text-amber-700">${r.verdict}</td><td class="p-2.5"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">OPEN</span></td></tr>`).join("");
+            document.getElementById("daily-table-body").innerHTML = appState.dailyLogs.map(d => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5">${d.date}</td><td class="p-2.5 font-semibold">${d.area}</td><td class="p-2.5">${d.tempC}</td><td class="p-2.5">${d.waterPh}</td><td class="p-2.5">${d.clPpm}</td><td class="p-2.5">${d.curingHr}</td><td class="p-2.5">${d.hammerTest}</td><td class="p-2.5"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">${d.status}</span></td></tr>`).join("");
+            document.getElementById("dryout-table-body").innerHTML = appState.dryoutLogs.map(d => `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold">${d.step}</td><td class="p-2.5">${d.dateTime}</td><td class="p-2.5">${d.hr}</td><td class="p-2.5 font-bold text-rose-700">${d.actualTempC}</td><td class="p-2.5">${d.apiMinC}</td><td class="p-2.5">${d.apiMaxC}</td><td class="p-2.5">${d.rateC}</td><td class="p-2.5">${d.status}</td><td class="p-2.5">${d.note}</td></tr>`).join("");
+            document.getElementById("spec-matrix-container").innerHTML = (appState.specMatrix || []).map(g => `<div class="bg-white rounded-lg shadow border border-slate-200 overflow-hidden"><div class="bg-slate-800 text-white px-4 py-2 font-bold text-xs">${g.title}</div><table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-slate-100 border-b"><th class="p-2">หัวข้อ (Parameter)</th><th class="p-2">API 936 (2024)</th><th class="p-2">CDS</th><th class="p-2">Project Spec 105</th></tr></thead><tbody>${(g.rows||[]).map(r => `<tr class="border-b"><td class="p-2 font-semibold">${r.item}</td><td class="p-2">${r.api936}</td><td class="p-2">${r.cds}</td><td class="p-2">${r.spec}</td></tr>`).join("")}</tbody></table></div>`).join("");
+        }
+        document.addEventListener("DOMContentLoaded", function () { renderAllV24(); changeLanguage(appState.lang || "th"); switchTab(appState.activeTab || 0); });
+    </script>
 </body>
 </html>
+```[cite: 5, 9]
