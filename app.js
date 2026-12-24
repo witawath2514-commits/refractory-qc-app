@@ -2574,7 +2574,3 @@ function deleteUser(index) {
 window.addEventListener("DOMContentLoaded", () => {
     checkAuthStatus();
 });
-confirmCloseLog()
-confirmPanelReinspection()
-exportFullBackupJSON()
-onclick="exportFullBackupJSON()"
