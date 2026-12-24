@@ -350,7 +350,7 @@
 
       <section id="tab1" class="tab-content bg-white p-5 rounded-xl shadow border-t-4 border-indigo-600">
         <div class="flex justify-between items-center mb-3 border-b pb-2">
-          <h2 data-i18n="h1" class="text-base font-bold text-indigo-950">Tab 1: ฐานข้อมูลวัสดุทนไฟ และ Compliance Data Sheet (CDS)</h2>
+          <h2 data-i18n="h2" class="text-base font-bold text-indigo-950">Tab 2: ฐานข้อมูลวัสดุทนไฟ และ Compliance Data Sheet (CDS)</h2>
           <button onclick="addMaterialRow()" data-i18n="btnAddMat" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มชนิดปูน</button>
         </div>
         <div class="overflow-x-auto">
@@ -369,7 +369,7 @@
 
       <section id="tab2" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-sky-600 space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h2" class="text-base font-bold text-sky-950">Tab 2: จัดการสต็อก Batch (กรอกเฉพาะ Material, Batch, KG, Bag, Mfg Date — ค่า Water/BD/CCS/PLC อัตโนมัติ)</h2>
+          <h2 data-i18n="h3" class="text-base font-bold text-sky-950">Tab 3: List Materials / จัดการสต็อก Batch (กรอกเฉพาะ Material, Batch, KG, Bag, Mfg Date — ค่า Water/BD/CCS/PLC อัตโนมัติ)</h2>
           <button onclick="addBatchRow()" data-i18n="btnAddBatch" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ บันทึก Batch</button>
         </div>
         <div class="overflow-x-auto">
@@ -392,7 +392,7 @@
       </section>
 
       <section id="tab3" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-violet-600">
-        <h2 data-i18n="h3" class="text-base font-bold text-violet-950 mb-2 border-b pb-2">Tab 3: เปรียบเทียบ CDS กับเกณฑ์ API 936 (3-Physical Properties)</h2>
+        <h2 data-i18n="h4" class="text-base font-bold text-violet-950 mb-2 border-b pb-2">Tab 4: เปรียบเทียบ CDS กับเกณฑ์ API 936 (3-Physical Properties)</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse border">
             <thead class="bg-violet-900 text-white">
@@ -413,8 +413,8 @@
         <!-- Sub-tab switcher: Tab 5 Summary / Tab 5.1 & 5.2 Detail -->
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500">
           <div class="flex gap-1 no-print">
-            <button id="sheet-tab5-summary" type="button" onclick="setApqView('summary')" data-i18n="sheetTab5Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-amber-500 bg-amber-500 text-slate-950 whitespace-nowrap">Tab 5: APQ Summary</button>
-            <button id="sheet-tab5-detail" type="button" onclick="setApqView('detail')" data-i18n="sheetTab5Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 5.1 / 5.2: Test Reports Detail</button>
+            <button id="sheet-tab5-summary" type="button" onclick="setApqView('summary')" data-i18n="sheetTab5Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-amber-500 bg-amber-500 text-slate-950 whitespace-nowrap">Tab 6: APQ Summary</button>
+            <button id="sheet-tab5-detail" type="button" onclick="setApqView('detail')" data-i18n="sheetTab5Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 7.1 / 7.2: Test Reports Detail</button>
           </div>
           <div class="flex flex-wrap gap-1.5 text-xs pb-1.5 no-print">
             <button onclick="setAllCriteria('apq','CDS')" data-i18n="btnAllCds" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS</button>
@@ -425,7 +425,7 @@
 
         <!-- VIEW 1: Tab 5 Summary by Report Number -->
         <div id="tab5-summary-view" class="space-y-3">
-          <h2 data-i18n="h5" class="text-base font-bold text-amber-950">Tab 5: สรุปผลสอบช่าง APQ ตาม Report Number (Summary)</h2>
+          <h2 data-i18n="h6" class="text-base font-bold text-amber-950">Tab 6: สรุปผลสอบช่าง APQ ตาม Report Number (Summary)</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse border">
               <thead class="bg-amber-600 text-white">
@@ -446,7 +446,7 @@
             </table>
           </div>
           <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span data-i18n="noteTab5Link">หมายเหตุ: คลิกปุ่ม ดูใน Tab 5.2 เพื่อเปิดรายละเอียดของ Report Number นั้น (หรือกดแท็บ Tab 5.1 / 5.2: Test Reports Detail ด้านบน)</span>
+            <span data-i18n="noteTab5Link">หมายเหตุ: คลิกปุ่ม ดูใน Tab 5.2 เพื่อเปิดรายละเอียดของ Report Number นั้น (หรือกดแท็บ Tab 7.1 / 7.2: Test Reports Detail ด้านบน)</span>
             <span data-i18n="noteTab5Criteria">เกณฑ์ APQ อ้างอิง CDS (หากไม่ผ่านต้อง Re-Test APQ)</span>
           </div>
         </div>
@@ -454,8 +454,8 @@
         <!-- VIEW 2: Tab 5.1 / 5.2 Test Reports Detail + Excel-like Bottom Sheet Tabs -->
         <div id="tab5-detail-view" class="hidden space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-amber-950"><span data-i18n="h5Sub">Tab 5.1: รายละเอียดผล APQ Test Reports แยกตาม Report Number</span> — <span id="apq-active-report-label" class="text-amber-700">All Reports</span></h2>
-            <button type="button" onclick="setApqView('summary')" data-i18n="h5BackSummary" class="no-print text-xs font-bold text-amber-700 hover:underline">← กลับหน้าสรุป Tab 5</button>
+            <h2 class="text-base font-bold text-amber-950"><span data-i18n="h6Sub">Tab 6.1: รายละเอียดผล APQ Test Reports แยกตาม Report Number</span> — <span id="apq-active-report-label" class="text-amber-700">All Reports</span></h2>
+            <button type="button" onclick="setApqView('summary')" data-i18n="h7BackSummary" class="no-print text-xs font-bold text-amber-700 hover:underline">← กลับหน้าสรุป Tab 5</button>
           </div>
           <div class="overflow-x-auto border border-slate-300 rounded-t-lg">
             <table class="w-full text-[11px] border-collapse">
@@ -486,8 +486,8 @@
         <!-- Sub-tab switcher: Tab 6 Summary / Tab 6.1 & 6.2 Detail -->
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-600">
           <div class="flex gap-1 no-print">
-            <button id="sheet-tab6-summary" type="button" onclick="setProdView('summary')" data-i18n="sheetTab6Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-teal-600 bg-teal-600 text-white whitespace-nowrap">Tab 6: Report Summary</button>
-            <button id="sheet-tab6-detail" type="button" onclick="setProdView('detail')" data-i18n="sheetTab6Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 6.1 / 6.2: Test Reports Detail</button>
+            <button id="sheet-tab6-summary" type="button" onclick="setProdView('summary')" data-i18n="sheetTab6Sum" class="px-3 py-1.5 text-xs font-bold rounded-t-lg border border-b-0 border-teal-600 bg-teal-600 text-white whitespace-nowrap">Tab 7: Report Summary</button>
+            <button id="sheet-tab6-detail" type="button" onclick="setProdView('detail')" data-i18n="sheetTab6Det" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">Tab 7.1 / 7.2: Test Reports Detail</button>
           </div>
           <div class="flex flex-wrap gap-1.5 text-xs pb-1.5 no-print">
             <button onclick="setAllCriteria('production','CDS')" data-i18n="btnAllCds" class="bg-slate-900 text-amber-400 px-2.5 py-1 rounded font-bold">ทั้งตาราง: CDS</button>
@@ -498,7 +498,7 @@
 
         <!-- VIEW 1: Tab 6 Summary by Report Number -->
         <div id="tab6-summary-view" class="space-y-3">
-          <h2 data-i18n="h6" class="text-base font-bold text-teal-950">Tab 6: สรุปผลทดสอบงานผลิตจริง ตาม Report Number (Summary)</h2>
+          <h2 data-i18n="h7" class="text-base font-bold text-teal-950">Tab 7: สรุปผลทดสอบงานผลิตจริง ตาม Report Number (Summary)</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse border">
               <thead class="bg-teal-700 text-white">
@@ -523,8 +523,8 @@
         <!-- VIEW 2: Tab 6.1 / 6.2 Test Reports Detail + Excel-like Bottom Sheet Tabs -->
         <div id="tab6-detail-view" class="hidden space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-teal-950"><span data-i18n="h6Sub">Tab 6.1: รายละเอียดผล Test Reports แยกตาม Report Number</span> — <span id="prod-active-report-label" class="text-teal-700">All Reports</span></h2>
-            <button type="button" onclick="setProdView('summary')" data-i18n="h6BackSummary" class="no-print text-xs font-bold text-teal-700 hover:underline">← กลับหน้าสรุป Tab 6</button>
+            <h2 class="text-base font-bold text-teal-950"><span data-i18n="h7Sub">Tab 7.1: รายละเอียดผล Test Reports แยกตาม Report Number</span> — <span id="prod-active-report-label" class="text-teal-700">All Reports</span></h2>
+            <button type="button" onclick="setProdView('summary')" data-i18n="h7BackSummary" class="no-print text-xs font-bold text-teal-700 hover:underline">← กลับหน้าสรุป Tab 6</button>
           </div>
           <div class="overflow-x-auto border border-slate-300 rounded-t-lg">
             <table class="w-full text-[11px] border-collapse">
@@ -552,7 +552,7 @@
       </section>
 
       <section id="tab7" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-rose-600 space-y-6">
-        <h2 data-i18n="h7" class="text-base font-bold text-rose-950 border-b pb-2">Tab 7: สรุปเกณฑ์การทดสอบ แยกเป็น APQ และ Production (AQL 1.5%)</h2>
+        <h2 data-i18n="h5" class="text-base font-bold text-rose-950 border-b pb-2">Tab 5: สรุปเกณฑ์การทดสอบ แยกเป็น APQ และ Production (AQL 1.5%)</h2>
         <div class="space-y-2">
           <h3 data-i18n="h7ApqTitle" class="text-sm font-bold text-amber-800">ตารางที่ 1: APQ (Applicator Pre-Qualification) — ใช้เกณฑ์ CDS เท่านั้น</h3>
           <p data-i18n="h7ApqNote" class="text-xs text-slate-500 no-print">หากมีตัวอย่างใดไม่ผ่านเกณฑ์ CDS จะต้องดำเนินการ Re-Test APQ (ไม่นำมารวมคำนวณ AQL 1.5%)</p>
@@ -613,7 +613,7 @@
       </section>
 
       <section id="tab8" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-orange-600">
-        <h2 data-i18n="h8" class="text-base font-bold text-orange-950 mb-3 border-b pb-2">Tab 8: บันทึกการทดสอบซ้ำ / Retest Log (API 936 Cl. 8.2.4)</h2>
+        <h2 data-i18n="h11" class="text-base font-bold text-orange-950 mb-3 border-b pb-2">Tab 11: บันทึกการทดสอบซ้ำ / Retest Log (API 936 Cl. 8.2.4)</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse border">
             <thead class="bg-orange-700 text-white">
@@ -656,7 +656,7 @@
       <section id="tabVt" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-rose-600 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
           <div>
-            <h2 class="text-base font-bold text-rose-950" data-i18n="h10vt">Tab 10: VT &amp; Hammer Test &amp; Repairs Re-inspection (Post-Dryout)</h2>
+            <h2 class="text-base font-bold text-rose-950" data-i18n="h10">Tab 10: VT &amp; Hammer Test &amp; Repairs Re-inspection (Post-Dryout)</h2>
             <p class="text-[11px] text-slate-500">API 936 Cl. 8.4.5 &amp; 9.14 • Spec 105 Cl. 7.3.4 &amp; 7.8 • P186919-REF-01 Cl. 6.3</p>
           </div>
           <button type="button" onclick="addVtHammerRow()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">
@@ -690,7 +690,7 @@
 
       <section id="tabDryout" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-rose-600 space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h10" class="text-base font-bold text-rose-950">Tab 10: บันทึก Pre-Dryout &amp; Dryout พร้อมกราฟอุณหภูมิ-เวลา (API 936 vs Spec)</h2>
+          <h2 data-i18n="h8" class="text-base font-bold text-rose-950">Tab 8: บันทึก Pre-Dryout &amp; Dryout พร้อมกราฟอุณหภูมิ-เวลา (API 936 vs Spec)</h2>
           <button type="button" onclick="addDryoutRow()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print"><i class="fa-solid fa-plus mr-1"></i><span data-i18n="btnAddDryout">เพิ่มช่วงเวลา</span></button>
         </div>
 
@@ -723,7 +723,7 @@
       </section>
 
       <section id="tab10" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-emerald-600 space-y-5">
-        <h2 data-i18n="h11" class="text-base font-bold text-emerald-950 border-b pb-2">Tab 11: แดชบอร์ดผู้บริหารและกราฟวิเคราะห์</h2>
+        <h2 data-i18n="h1" class="text-base font-bold text-emerald-950 border-b pb-2">Tab 1: แดชบอร์ดผู้บริหารและกราฟวิเคราะห์ (Dashboard)</h2>
         <div class="grid md:grid-cols-4 gap-3">
           <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3"><div class="text-[11px] text-indigo-700" data-i18n="lblTotalKg">Total Material (KG)</div><div id="kpi-kg" class="text-lg font-extrabold text-indigo-950 mt-1">-</div></div>
           <div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div class="text-[11px] text-amber-800" data-i18n="lblTab5Apq">Tab 5: APQ Result</div><div id="kpi-apq" class="text-lg font-extrabold text-amber-950 mt-1">-</div></div>
@@ -745,7 +745,7 @@
 
       <section id="tab11" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-slate-800 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-          <h2 data-i18n="h16spec" class="text-base font-bold text-slate-900">Tab 16: ตารางเปรียบเทียบมาตรฐาน &amp; ข้อกำหนดโครงการ (Editable)</h2>
+          <h2 data-i18n="h16" class="text-base font-bold text-slate-900">Tab 16: ตารางเปรียบเทียบมาตรฐาน &amp; ข้อกำหนดโครงการ (Editable)</h2>
           <button type="button" onclick="addSpecMatrixRow()" data-i18n="btnAddSpecRow" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มหัวข้อตรวจสอบ</button>
         </div>
         <div id="tab11-subtab-bar" class="flex flex-wrap gap-1.5 no-print"></div>
@@ -772,7 +772,7 @@
       <section id="tab13" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-sky-500 space-y-6">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
           <div>
-            <h2 class="text-base font-bold text-sky-950" data-i18n="h12ww">Tab 12: คุณภาพน้ำผสมปูน &amp; สภาวะแวดล้อมหน้างาน (Water Quality &amp; Weather Log)</h2>
+            <h2 class="text-base font-bold text-sky-950" data-i18n="h12">Tab 12: คุณภาพน้ำผสมปูน &amp; สภาวะแวดล้อมหน้างาน (Water Quality &amp; Weather Log)</h2>
             <p class="text-[11px] text-slate-500">API 936 Cl. 9.2 &amp; 9.5 • Spec 105 Cl. 3.4 &amp; 6.4.1 • P186919-REF-01 Ch. 2 Cl. 2</p>
           </div>
         </div>
@@ -780,7 +780,7 @@
         <!-- Part A: Water Quality -->
         <div class="space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="text-sm font-bold text-sky-900">13.1 Water Quality &amp; Mix Water Temp (Cl ≤ 200 ppm / ≤ 50 ppm SS • pH 6.5–8.5 • Water 15.5–21 °C)</h3>
+            <h3 class="text-sm font-bold text-sky-900">12.1 Water Quality &amp; Mix Water Temp (Cl ≤ 200 ppm / ≤ 50 ppm SS • pH 6.5–8.5 • Water 15.5–21 °C)</h3>
             <button type="button" onclick="addWaterLogRow()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded no-print">+ เพิ่มผลตรวจน้ำ</button>
           </div>
           <div class="overflow-x-auto">
@@ -807,7 +807,7 @@
         <!-- Part B: Weather & Ambient -->
         <div class="space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="text-sm font-bold text-sky-900">13.2 Weather &amp; Ambient Condition Log (Ambient / Shell: 10–32 °C API 936 / 10–35 °C Spec 105)</h3>
+            <h3 class="text-sm font-bold text-sky-900">12.2 Weather &amp; Ambient Condition Log (Ambient / Shell: 10–32 °C API 936 / 10–35 °C Spec 105)</h3>
             <button type="button" onclick="addWeatherLogRow()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded no-print">+ เพิ่มบันทึกสภาพอากาศ</button>
           </div>
           <div class="overflow-x-auto">
@@ -835,7 +835,7 @@
       <section id="tab14" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-amber-500 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
           <div>
-            <h2 class="text-base font-bold text-amber-950" data-i18n="h13anc">Tab 13: การตรวจสอบการเชื่อมและทดสอบสมอยึด (Anchor Installation &amp; Bend Test Log)</h2>
+            <h2 class="text-base font-bold text-amber-950" data-i18n="h13">Tab 13: การตรวจสอบการเชื่อมและทดสอบสมอยึด (Anchor Installation &amp; Bend Test Log)</h2>
             <p class="text-[11px] text-slate-500">API 936 Cl. 5.1.1(b), 7.4 • Spec 104/105 (3 studs 90° bend / 8 N-m torque • PMI 3/1,000 or 5% • Cover ≥ 25 mm &amp; Tip Caps)</p>
           </div>
           <button type="button" onclick="addAnchorLogRow()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">+ เพิ่มรายการ Anchor</button>
@@ -866,7 +866,7 @@
       <section id="tab15" class="tab-content hidden bg-white p-5 rounded-xl shadow border-t-4 border-purple-500 space-y-6">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
           <div>
-            <h2 class="text-base font-bold text-purple-950" data-i18n="h14cr">Tab 14: ติดตามการบ่มปูนรายแผ่น &amp; ประเมิน % Rebound (Curing &amp; Rebound Log)</h2>
+            <h2 class="text-base font-bold text-purple-950" data-i18n="h14">Tab 14: ติดตามการบ่มปูนรายแผ่น &amp; ประเมิน % Rebound (Curing &amp; Rebound Log)</h2>
             <p class="text-[11px] text-slate-500">API 936 Cl. 3.52, 9.6.1 &amp; 9.13 • Spec 105 Cl. 3.7.7 &amp; 5.1 (บ่ม ≥ 24 ชม. • Rebound ปกติ 15–25% ห้ามนำกลับมาใช้ซ้ำ)</p>
           </div>
         </div>
@@ -874,7 +874,7 @@
         <!-- Part A: Curing Supervision -->
         <div class="space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="text-sm font-bold text-purple-900">15.1 Curing Supervision Log (Min 24 hr • Membrane / Water Mist / Poly Cover)</h3>
+            <h3 class="text-sm font-bold text-purple-900">14.1 Curing Supervision Log (Min 24 hr • Membrane / Water Mist / Poly Cover)</h3>
             <button type="button" onclick="addCuringSupRow()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded no-print">+ เพิ่มรายการบ่ม</button>
           </div>
           <div class="overflow-x-auto">
@@ -900,7 +900,7 @@
         <!-- Part B: Gunning Rebound Ratio -->
         <div class="space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="text-sm font-bold text-purple-900">15.2 Gunning Rebound Ratio Calculator (ปกติ 15–25% • เกิน 30% เตือนตรวจสอบทักษะ/น้ำผสม)</h3>
+            <h3 class="text-sm font-bold text-purple-900">14.2 Gunning Rebound Ratio Calculator (ปกติ 15–25% • เกิน 30% เตือนตรวจสอบทักษะ/น้ำผสม)</h3>
             <button type="button" onclick="addReboundRow()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded no-print">+ เพิ่มรายการพ่นปูน</button>
           </div>
           <div class="overflow-x-auto">
@@ -929,7 +929,7 @@
       <section id="tab16" class="tab-content hidden bg-white p-6 rounded-xl shadow border-t-4 border-emerald-600 space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
           <div>
-            <h2 class="text-lg font-bold text-emerald-950" data-i18n="h15cert">Tab 15: Refractory Inspection &amp; Testing Release Certificate</h2>
+            <h2 class="text-lg font-bold text-emerald-950" data-i18n="h15">Tab 15: Refractory Inspection &amp; Testing Release Certificate</h2>
             <p class="text-xs text-slate-600">ใบรับรองการตรวจสอบขั้นสุดท้ายเพื่ออนุญาตเข้าสู่ขั้นตอน Dryout (Mechanical Completion &amp; API 936 Sign-off)</p>
           </div>
           <button type="button" onclick="triggerPrint()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded no-print">
