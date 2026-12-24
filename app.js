@@ -3084,7 +3084,76 @@ if (_origRenderAll_17) {
     loadCertSignsToUI();
   };
 }
+// ==================== GOOGLE DRIVE SYNC (APPS SCRIPT) ====================
+const GDRIVE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzRnf_tLokVsOqj_r1hOsn3KUrZHudzuKeWH1soGcQGcx6fKSfEeHJN5V_GZIyGxJhz/exec";
 
+async function saveToGoogleDrive() {
+  if (!GDRIVE_WEBAPP_URL || GDRIVE_WEBAPP_URL.includes("PASTE_YOUR")) {
+    alert("กรุณาใส่ Web App URL จาก Google Apps Script ในไฟล์ app.js ก่อนใช้งาน");
+    return;
+  }
+  syncCurrentStateToStore();
+  const payload = {
+    version: "v24-gdrive",
+    exportedAt: new Date().toISOString(),
+    activeState: state,
+    projectsStore,
+    usersDB: JSON.parse(localStorage.getItem("refractory_users") || "[]")
+  };
+
+  try {
+    toast("กำลังบันทึกข้อมูลขึ้น Google Drive...");
+    await fetch(GDRIVE_WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    });
+    toast("บันทึกข้อมูลขึ้น Google Drive สำเร็จแล้ว!");
+  } catch (err) {
+    alert("เกิดข้อผิดพลาดในการบันทึกขึ้น Drive: " + err.message);
+  }
+}
+
+async function loadFromGoogleDrive() {
+  if (!GDRIVE_WEBAPP_URL || GDRIVE_WEBAPP_URL.includes("PASTE_YOUR")) {
+    alert("กรุณาใส่ Web App URL จาก Google Apps Script ในไฟล์ app.js ก่อนใช้งาน");
+    return;
+  }
+  if (!confirm("ต้องการดึงข้อมูลล่าสุดจาก Google Drive มาแทนที่ข้อมูลในเครื่องนี้หรือไม่?")) return;
+
+  try {
+    toast("กำลังดึงข้อมูลจาก Google Drive...");
+    const res = await fetch(GDRIVE_WEBAPP_URL + "?t=" + Date.now());
+    const rawParsed = await res.json();
+
+    if (!rawParsed || (!rawParsed.activeState && !rawParsed.projectsStore)) {
+      alert("ยังไม่พบข้อมูลที่บันทึกไว้ในไฟล์บน Google Drive");
+      return;
+    }
+
+    if (rawParsed.usersDB && Array.isArray(rawParsed.usersDB)) {
+      localStorage.setItem("refractory_users", JSON.stringify(rawParsed.usersDB));
+      usersDB = rawParsed.usersDB;
+    }
+    if (rawParsed.projectsStore && Array.isArray(rawParsed.projectsStore.items)) {
+      projectsStore = rawParsed.projectsStore;
+      saveProjectsStore();
+    }
+    const parsed = rawParsed.activeState ? rawParsed.activeState : rawParsed;
+    state = {
+      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+      ...parsed,
+      projectMeta: { ...DEFAULT_STATE.projectMeta, ...(parsed.projectMeta || {}) },
+      aqlByMat: { ...DEFAULT_STATE.aqlByMat, ...(parsed.aqlByMat || {}) }
+    };
+    saveState(false);
+    renderAll();
+    toast("ดึงข้อมูลจาก Google Drive เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("ไม่สามารถดึงข้อมูลจาก Drive ได้: " + err.message);
+  }
+}
 
 function ensureCertSigns() {
   if (!Array.isArray(state.certSigns) || state.certSigns.length !== 4) {
